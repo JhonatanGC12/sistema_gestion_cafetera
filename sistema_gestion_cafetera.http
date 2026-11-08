@@ -1,0 +1,6 @@
+@sistema_gestion_cafetera_HostAddress = http://localhost:5172
+
+GET {{sistema_gestion_cafetera_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
