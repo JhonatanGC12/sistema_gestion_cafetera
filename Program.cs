@@ -1,6 +1,18 @@
+using Microsoft.EntityFrameworkCore;
+using sistema_gestion_cafetera.Core.Interfaces;
+using sistema_gestion_cafetera.Infrastructure.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+//DB
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<IFincaRepository, FincaRepository>();
+builder.Services.AddScoped<ICultivoRepository, CultivoRepository>();
+builder.Services.AddScoped<ICalendarioHistorialRepository, CalendarioHistorialRepository>();
+builder.Services.AddScoped<INotificacionRepository, NotificacionRepository>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
