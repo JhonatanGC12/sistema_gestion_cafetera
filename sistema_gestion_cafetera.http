@@ -1,6 +1,30 @@
-@sistema_gestion_cafetera_HostAddress = http://localhost:5172
+### Crear Finca de prueba (Para que el cultivo no falle)
+POST http://localhost:5172/api/v1/fincas
+Content-Type: application/json
 
-GET {{sistema_gestion_cafetera_HostAddress}}/weatherforecast/
-Accept: application/json
+{
+  "nombre": "Finca El Paraíso",
+  "ubicacion": "Manizales, Caldas",
+  "hectareas": 15.5
+}
 
-###
+### Prueba de Error (Falta fecha de siembra)
+
+
+POST http://localhost:5172/api/v1/fincas/1/cultivos
+Content-Type: application/json
+
+{
+  "tipoCultivo": "Castillo",
+  "edadMeses": 12
+}
+
+### Prueba de Éxito
+POST http://localhost:5172/api/v1/fincas/1/cultivos
+Content-Type: application/json
+
+{
+  "tipoCultivo": "Castillo",
+  "edadMeses": 12,
+  "fechaSiembra": "2026-11-10T00:00:00"
+}
