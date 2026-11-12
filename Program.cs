@@ -1,6 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using sistema_gestion_cafetera.Core.Interfaces;
 using sistema_gestion_cafetera.Infrastructure.Data;
+using sistema_gestion_cafetera.Infrastructure.External;
+using DotNetEnv;
+
+Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +17,8 @@ builder.Services.AddScoped<IFincaRepository, FincaRepository>();
 builder.Services.AddScoped<ICultivoRepository, CultivoRepository>();
 builder.Services.AddScoped<ICalendarioHistorialRepository, CalendarioHistorialRepository>();
 builder.Services.AddScoped<INotificacionRepository, NotificacionRepository>();
+
+builder.Services.AddHttpClient<IWhatsAppService, WhatsAppService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
