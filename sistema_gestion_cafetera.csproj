@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="DotNetEnv" Version="3.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.14" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.14">
@@ -17,7 +18,6 @@
 
   <ItemGroup>
     <Folder Include="Application\Services\" />
-    <Folder Include="Core\DTOs\" />
     <Folder Include="Documentation\Develop\" />
     <Folder Include="Infrastructure\External\" />
     <Folder Include="Infrastructure\Migrations\" />
