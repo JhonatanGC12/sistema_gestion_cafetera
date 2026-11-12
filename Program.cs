@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using sistema_gestion_cafetera.Application.Services;
 using sistema_gestion_cafetera.Core.Interfaces;
 using sistema_gestion_cafetera.Infrastructure.Data;
 
@@ -13,6 +14,12 @@ builder.Services.AddScoped<IFincaRepository, FincaRepository>();
 builder.Services.AddScoped<ICultivoRepository, CultivoRepository>();
 builder.Services.AddScoped<ICalendarioHistorialRepository, CalendarioHistorialRepository>();
 builder.Services.AddScoped<INotificacionRepository, NotificacionRepository>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+
+// Servicios (lógica de negocio)
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+builder.Services.AddScoped<IFincaService, FincaService>();
+builder.Services.AddScoped<ICultivoService, CultivoService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

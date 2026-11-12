@@ -1,36 +1,37 @@
 using Microsoft.AspNetCore.Mvc;
-using sistema_gestion_cafetera.Core.Interfaces;
-using sistema_gestion_cafetera.Core.Entities;
 using sistema_gestion_cafetera.Core.DTOs.Requests;
+using sistema_gestion_cafetera.Core.DTOs.Responses;
+using sistema_gestion_cafetera.Core.Interfaces;
+using sistema_gestion_cafetera.Application.Services;
 
 namespace sistema_gestion_cafetera.Controllers
 {
     [ApiController]
-    [Route("api/v1/fincas/{fincaId}/cultivos")]
-    public class CultivosController : ControllerBase
+    // El contrato mezcla /fincas/{fincaId}/cultivos y /cultivos/{id}, por eso la ruta
+    // completa va en cada acción y no en la clase.
+    [Route("api/v1")]
+    public class CultivosController : BaseApiController
     {
-        private readonly ICultivoRepository _cultivoRepository;
+        private readonly ICultivoService _cultivoService;
 
-        public CultivosController(ICultivoRepository cultivoRepository)
+        public CultivosController(ICultivoService cultivoService)
         {
-            _cultivoRepository = cultivoRepository;
+            _cultivoService = cultivoService;
         }
 
-        [HttpPost]
+        // POST /api/v1/fincas/{fincaId}/cultivos
+        // [ApiController] responde 400 solo si el DTO no cumple las validaciones (CA-01).
+        [HttpPost("fincas/{fincaId:int}/cultivos")]
+        [ProducesResponseType(typeof(CultivoResponse), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> RegistrarCultivo(int fincaId, [FromBody] RegistrarCultivoRequest request)
         {
-            var nuevoCultivo = new CultivoLote
-            {
-                IdFinca = fincaId,
-                TipoCultivo = request.TipoCultivo,
-                EdadCultivo = request.EdadMeses.Value,
-                FechaSiembra = request.FechaSiembra.Value,
-                EstadoSalud = "Sano"
-            };
+            var resultado = await _cultivoService.RegistrarAsync(fincaId, request);
+            if (!resultado.Exito) return ErrorDe(resultado);
 
-            await _cultivoRepository.AddAsync(nuevoCultivo);
-
-            return Created(string.Empty, new { mensaje = "Cultivo registrado con éxito" });
+            // Location apunta a GET /api/v1/cultivos/{id} (contrato), que va en otra tarea.
+            return Created($"/api/v1/cultivos/{resultado.Valor.IdCultivo}", resultado.Valor);
         }
     }
 }
