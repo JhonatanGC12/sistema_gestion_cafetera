@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using sistema_gestion_cafetera.Application.Services;
 using sistema_gestion_cafetera.Core.Interfaces;
 using sistema_gestion_cafetera.Infrastructure.Data;
 using sistema_gestion_cafetera.Infrastructure.External;
@@ -17,6 +18,9 @@ builder.Services.AddScoped<IFincaRepository, FincaRepository>();
 builder.Services.AddScoped<ICultivoRepository, CultivoRepository>();
 builder.Services.AddScoped<ICalendarioHistorialRepository, CalendarioHistorialRepository>();
 builder.Services.AddScoped<INotificacionRepository, NotificacionRepository>();
+
+// Servicios (lógica de negocio)
+builder.Services.AddScoped<IHistorialService, HistorialService>();
 
 builder.Services.AddHttpClient<IWhatsAppService, WhatsAppService>();
 
@@ -39,3 +43,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Necesario para que el proyecto de pruebas pueda usar WebApplicationFactory<Program>.
+public partial class Program { }
