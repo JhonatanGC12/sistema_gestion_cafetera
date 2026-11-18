@@ -4,6 +4,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>disable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Microsoft.NET.Test.Sdk generaría otro Main; el proyecto ya tiene Program.cs -->
+    <GenerateProgramFile>false</GenerateProgramFile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,6 +23,19 @@
     <Folder Include="Documentation\Develop\" />
     <Folder Include="Infrastructure\External\" />
     <Folder Include="Infrastructure\Migrations\" />
+  </ItemGroup>
+
+  <!-- Pruebas automáticas (carpeta Tests/). Solo se usan fuera de Release,
+       así dotnet publish -c Release no incluye código ni paquetes de prueba. -->
+  <ItemGroup Condition="'$(Configuration)' != 'Release'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
+    <PackageReference Include="xunit" Version="2.*" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.*" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.*" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Configuration)' == 'Release'">
+    <Compile Remove="Tests\**" />
   </ItemGroup>
 
 </Project>

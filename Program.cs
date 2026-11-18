@@ -25,6 +25,9 @@ builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<IFincaService, FincaService>();
 builder.Services.AddScoped<ICultivoService, CultivoService>();
 
+// Servicios (lógica de negocio)
+builder.Services.AddScoped<IHistorialService, HistorialService>();
+
 builder.Services.AddHttpClient<IWhatsAppService, WhatsAppService>();
 
 builder.Services.AddControllers();
@@ -46,3 +49,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Necesario para que el proyecto de pruebas pueda usar WebApplicationFactory<Program>.
+public partial class Program { }
