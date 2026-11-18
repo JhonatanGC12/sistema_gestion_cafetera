@@ -25,6 +25,9 @@ builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<IFincaService, FincaService>();
 builder.Services.AddScoped<ICultivoService, CultivoService>();
 
+
+builder.Services.AddScoped<ICalendarioService, CalendarioService>();
+
 // Servicios (lógica de negocio)
 builder.Services.AddScoped<IHistorialService, HistorialService>();
 
