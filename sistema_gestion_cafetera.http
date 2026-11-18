@@ -1,6 +1,61 @@
-@sistema_gestion_cafetera_HostAddress = http://localhost:5172
+@host = http://localhost:5172
 
-GET {{sistema_gestion_cafetera_HostAddress}}/weatherforecast/
-Accept: application/json
+### NOTA: POST /api/v1/fincas todavía no existe (y la entidad Finca solo tiene IdFinca + IdUsuario).
+### Mientras tanto, crea Usuario y Finca por SQL (ver pasos en la guía) y prueba con fincaId = 1.
 
-###
+### 1. Éxito -> 201 Created
+
+
+POST {{host}}/api/v1/fincas
+Content-Type: application/json
+
+
+
+
+
+POST {{host}}/api/v1/fincas/1/cultivos
+Content-Type: application/json
+
+{
+  "tipoCultivo": "Castillo",
+  "edadMeses": 12,
+  "fechaSiembra": "2025-11-10T00:00:00"
+}
+
+### 2. Falta fecha de siembra -> 400
+POST {{host}}/api/v1/fincas/1/cultivos
+Content-Type: application/json
+
+{
+  "tipoCultivo": "Castillo",
+  "edadMeses": 12
+}
+
+### 3. Falta tipo de cultivo -> 400
+POST {{host}}/api/v1/fincas/1/cultivos
+Content-Type: application/json
+
+{
+  "edadMeses": 12,
+  "fechaSiembra": "2025-11-10T00:00:00"
+}
+
+### 4. Fecha futura -> 400
+POST {{host}}/api/v1/fincas/1/cultivos
+Content-Type: application/json
+
+{
+  "tipoCultivo": "Castillo",
+  "edadMeses": 0,
+  "fechaSiembra": "2030-01-01T00:00:00"
+}
+
+### 5. Finca inexistente -> 404 (antes era 500 por violación de FK)
+POST {{host}}/api/v1/fincas/999/cultivos
+Content-Type: application/json
+
+{
+  "tipoCultivo": "Castillo",
+  "edadMeses": 12,
+  "fechaSiembra": "2025-11-10T00:00:00"
+}
