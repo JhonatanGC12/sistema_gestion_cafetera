@@ -11,5 +11,8 @@ namespace sistema_gestion_cafetera.Core.Interfaces
         Task UpdateEstadoAsync(int idNotificacion, string nuevoEstado);
 
         Task<Notificacion?> GetByIdAsync(int idNotificacion);
+
+        // Para programar las notificaciones de un evento (RN-03: una semana antes y el dia de la aplicacion)
+        Task AddRangeAsync(IEnumerable<Notificacion> notificaciones);
     }
 }

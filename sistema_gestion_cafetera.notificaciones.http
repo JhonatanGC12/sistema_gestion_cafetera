@@ -1,0 +1,23 @@
+@host = http://localhost:5172
+
+### PRE-REQUISITO (solo para prueba manual): inserta datos por SQL en sistema_cafetero.db
+### (DB Browser for SQLite). Los ids asumen una BD vacia.
+###   INSERT INTO Usuarios (TelefonoContacto) VALUES ('57XXXXXXXXXX');    -- tu numero de prueba
+###   INSERT INTO Fincas (IdUsuario) VALUES (1);
+###   INSERT INTO Cultivos (IdFinca, TipoCultivo, EdadCultivo, FechaSiembra, EstadoSalud)
+###          VALUES (1, 'Castillo', 12, '2025-11-10 00:00:00', 'Sano');
+###   INSERT INTO Insumos (NombreDescripcion) VALUES ('Urea');
+###   INSERT INTO EventosCalendario (IdCultivo, IdInsumo, FechaRecomendada, CantidadAplicar)
+###          VALUES (1, 1, date('now', '+7 days'), 2.5);
+###   INSERT INTO Notificaciones (IdEvento, FechaProgramada, EstadoEnvio)
+###          VALUES (1, date('now'), 'Pendiente');
+###
+### OJO: para que el mensaje llegue de verdad hacen falta las credenciales de Meta en .env
+### (WhatsApp__PhoneNumberId, WhatsApp__AccessToken...). Sin ellas el despacho responde 202
+### igual, pero la notificacion queda 'Pendiente' (comportamiento esperado, se reintenta).
+
+### CP-10 · Despachar -> 202 Accepted {"mensaje": "...", "encoladas": 1, "enviadas": 0|1, "pendientes": 1|0}
+POST {{host}}/api/v1/notificaciones/despachar
+
+### Sin notificaciones vencidas -> 202 con encoladas = 0 (repite despues de un despacho exitoso)
+POST {{host}}/api/v1/notificaciones/despachar
