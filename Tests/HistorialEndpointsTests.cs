@@ -12,6 +12,7 @@ namespace sistema_gestion_cafetera.Tests
     /// contra el contrato, CP-09 y CA-04 (RF-04 / RN-04).
     /// Cada prueba crea su propio cultivo, así que no dependen entre sí.
     /// </summary>
+    [Collection("ApiFactory")] // las fábricas usan variables de entorno: no deben crearse en paralelo
     public class HistorialEndpointsTests : IClassFixture<HistorialApiFactory>
     {
         private readonly HistorialApiFactory _factory;

@@ -8,6 +8,8 @@ namespace sistema_gestion_cafetera.Infrastructure.External
 {
     public class WhatsAppService : IWhatsAppService
     {
+        private const string UrlPorDefecto = "https://graph.facebook.com/v20.0/";
+
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
 
@@ -16,10 +18,19 @@ namespace sistema_gestion_cafetera.Infrastructure.External
             _httpClient = httpClient;
             _configuration = configuration;
 
-            // Configurar el cliente HTTP con la URL base y el Token de autorización
-            _httpClient.BaseAddress = new Uri(_configuration["WhatsApp:ApiUrl"]);
-            _httpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", _configuration["WhatsApp:AccessToken"]);
+            // Configurar el cliente HTTP con la URL base y el Token de autorización.
+            // Si .env trae "WhatsApp__ApiUrl=" vacío, la variable de entorno pisa a appsettings.json
+            // y new Uri("") lanzaría excepción al resolver el servicio: se usa la URL por defecto.
+            var apiUrl = _configuration["WhatsApp:ApiUrl"];
+            if (string.IsNullOrWhiteSpace(apiUrl))
+                apiUrl = UrlPorDefecto;
+            if (!apiUrl.EndsWith("/"))
+                apiUrl += "/";
+            _httpClient.BaseAddress = new Uri(apiUrl);
+
+            var token = _configuration["WhatsApp:AccessToken"];
+            if (!string.IsNullOrWhiteSpace(token))
+                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
 
         public async Task<bool> EnviarMensajeTextoAsync(string numeroDestino, string mensaje)
