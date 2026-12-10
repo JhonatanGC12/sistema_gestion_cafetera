@@ -50,6 +50,10 @@ namespace sistema_gestion_cafetera.Infrastructure.Data
                 .WithMany(i => i.EventosCalendario)
                 .HasForeignKey(e => e.IdInsumo);
 
+            // El webhook de Meta busca la notificación por el id del mensaje.
+            modelBuilder.Entity<Notificacion>()
+                .HasIndex(n => n.IdMensajeProveedor);
+
             modelBuilder.Entity<Notificacion>()
                 .HasOne(n => n.Evento)
                 .WithMany(e => e.Notificaciones)

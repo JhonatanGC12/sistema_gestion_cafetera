@@ -108,7 +108,13 @@ namespace sistema_gestion_cafetera.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("DetalleError")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("EstadoEnvio")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("FechaEstado")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("FechaProgramada")
@@ -117,9 +123,14 @@ namespace sistema_gestion_cafetera.Infrastructure.Migrations
                     b.Property<int>("IdEvento")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("IdMensajeProveedor")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("IdNotificacion");
 
                     b.HasIndex("IdEvento");
+
+                    b.HasIndex("IdMensajeProveedor");
 
                     b.ToTable("Notificaciones");
                 });
