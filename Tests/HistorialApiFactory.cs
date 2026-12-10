@@ -123,6 +123,36 @@ namespace sistema_gestion_cafetera.Tests
             return notificacion.IdNotificacion;
         }
 
+        /// <summary>Inserta un insumo y una regla de fertilización directamente en la BD de pruebas.</summary>
+        public void CrearRegla(
+            string tipoCultivo, string nombreInsumo, string unidadMedida, int diasDesdeSiembra,
+            int intervaloDias = 0, int repeticiones = 1, float cantidad = 2.5f)
+        {
+            using var scope = Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            db.ReglasFertilizacion.Add(new ReglaFertilizacion
+            {
+                TipoCultivo = tipoCultivo,
+                Insumo = new Insumo { NombreDescripcion = nombreInsumo, UnidadMedida = unidadMedida },
+                DiasDesdeSiembra = diasDesdeSiembra,
+                IntervaloDias = intervaloDias,
+                Repeticiones = repeticiones,
+                CantidadAplicar = cantidad
+            });
+            db.SaveChanges();
+        }
+
+        public List<Notificacion> LeerNotificacionesDelCultivo(int idCultivo)
+        {
+            using var scope = Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            return db.Notificaciones.AsNoTracking()
+                .Where(n => n.Evento.IdCultivo == idCultivo)
+                .OrderBy(n => n.FechaProgramada)
+                .ToList();
+        }
+
         public Notificacion LeerNotificacion(int idNotificacion)
         {
             using var scope = Services.CreateScope();
