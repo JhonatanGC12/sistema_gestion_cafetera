@@ -1,0 +1,54 @@
+@host = http://localhost:5172
+
+### FLUJO COMPLETO PARA LA DEMO / PILOTO (SDGCC-80)
+### Pre-requisitos: la base creada (dotnet ef database update) y el catalogo cargado
+### (ver docs/GUIA_PILOTO.md: arrancar una vez con Seed__CargarCatalogo=true).
+### Ejecutar de arriba hacia abajo. Los ids asumen una base vacia.
+
+### 1. Usuario (a este numero llegan los WhatsApp; con indicativo de pais, sin espacios)
+POST {{host}}/api/v1/usuarios
+Content-Type: application/json
+
+{ "telefonoContacto": "57XXXXXXXXXX" }
+
+### 2. Finca (sin idUsuario: queda a nombre del primer usuario)
+POST {{host}}/api/v1/fincas
+Content-Type: application/json
+
+{ "nombre": "La Esmeralda", "ubicacion": "Manizales" }
+
+### 3. Listar fincas
+GET {{host}}/api/v1/fincas
+
+### 4. Cultivo (solo los 3 datos obligatorios). Usar una fecha de siembra reciente para que haya aplicaciones futuras.
+POST {{host}}/api/v1/fincas/1/cultivos
+Content-Type: application/json
+
+{ "tipoCultivo": "Castillo", "edadMeses": 3, "fechaSiembra": "2026-09-01" }
+
+### 5. Calendario (ya se genero al registrar el cultivo)
+GET {{host}}/api/v1/cultivos/1/calendario
+
+### 6. Historial: anotar lo aplicado y leerlo
+POST {{host}}/api/v1/cultivos/1/historial
+Content-Type: application/json
+
+{ "registro": "Día 15: Se aplicó Fertilizante demo A" }
+
+###
+GET {{host}}/api/v1/cultivos/1/historial
+
+### 7. Despachar las notificaciones vencidas (se llama una vez al dia)
+POST {{host}}/api/v1/notificaciones/despachar
+
+### 8. Simular la confirmacion de entrega (formato simple de la Matriz TC-NOT-002)
+POST {{host}}/api/v1/notificaciones/webhook-estado
+Content-Type: application/json
+
+{ "idNotificacion": "1", "estado": "Entregado" }
+
+### 9. Corregir la fecha de siembra (recalcula calendario y alertas)
+PUT {{host}}/api/v1/cultivos/1
+Content-Type: application/json
+
+{ "tipoCultivo": "Castillo", "edadMeses": 3, "fechaSiembra": "2026-09-15" }
