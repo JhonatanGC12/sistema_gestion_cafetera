@@ -120,6 +120,10 @@ app.UseExceptionHandler(rama => rama.Run(async contexto =>
 
 app.UseHttpsRedirection();
 
+// SDGCC-74: la interfaz web (wwwroot) la sirve la propia API en "/", sin servidor ni compilación aparte.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseCors("Interfaz");
 
 app.UseAuthorization();

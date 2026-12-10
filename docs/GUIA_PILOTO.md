@@ -92,3 +92,4 @@ Las pruebas no llaman a Meta ni tocan `sistema_cafetero.db`: usan una base tempo
 | `GET /calendario` devuelve lista vacía | No hay reglas para ese `tipoCultivo` (cargar el catálogo) o todas las aplicaciones ya pasaron |
 | Error al crear la base: `no such column` | Falta aplicar migraciones: `dotnet ef database update` |
 | El navegador bloquea la llamada (CORS) | Agregar el origen de la interfaz en `Cors:Origenes` |
+| La página `http://localhost:5172/` da 404 | Se está ejecutando una compilación sin la carpeta `wwwroot/`. Lanzar con `dotnet run` desde la raíz del proyecto. La interfaz de `wwwroot` es del mismo origen que la API y no necesita CORS |
