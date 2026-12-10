@@ -72,3 +72,71 @@ test('lineasDeError usa el mensaje de la API y cae a textos claros', () => {
 test('hoyLocal da AAAA-MM-DD con ceros', () => {
   assert.equal(L.hoyLocal(new Date(2026, 0, 5)), '2026-01-05');
 });
+
+// ---- Calendario visual (mejora de la interfaz)
+
+test('diasEntre y textoFaltan cuentan días enteros sin depender de la zona horaria', () => {
+  assert.equal(L.diasEntre('2026-12-10', '2026-12-17'), 7);
+  assert.equal(L.diasEntre('2026-12-10', '2026-12-10'), 0);
+  assert.equal(L.diasEntre('2026-12-10', '2026-12-08'), -2);
+  assert.equal(L.diasEntre('2026-12-30', '2027-01-02'), 3); // cruza de año
+  assert.equal(L.diasEntre('2026-12-10T00:00:00', '2026-12-11'), 1);
+  assert.ok(Number.isNaN(L.diasEntre('', '2026-12-11')));
+  assert.equal(L.textoFaltan(0), 'Hoy');
+  assert.equal(L.textoFaltan(1), 'Mañana');
+  assert.equal(L.textoFaltan(7), 'En 7 días');
+  assert.equal(L.textoFaltan(-1), 'Ayer');
+  assert.equal(L.textoFaltan(-3), 'Hace 3 días');
+  assert.equal(L.textoFaltan(NaN), '');
+});
+
+test('fechaLarga y etiquetaFecha', () => {
+  assert.equal(L.fechaLarga('2026-12-17'), 'jueves 17 de diciembre de 2026');
+  assert.equal(L.fechaLarga('2027-01-30T00:00:00'), 'sábado 30 de enero de 2027');
+  assert.equal(L.fechaLarga('nada'), 'nada');
+  assert.deepEqual(L.etiquetaFecha('2026-12-17'), { dia: 17, mes: 'dic' });
+  assert.deepEqual(L.etiquetaFecha('2027-05-30T00:00:00'), { dia: 30, mes: 'may' });
+});
+
+test('mesDeFecha y sumarMes cruzan los años en los dos sentidos', () => {
+  assert.deepEqual(L.mesDeFecha('2026-12-17'), { anio: 2026, mes: 11 });
+  assert.equal(L.mesDeFecha(''), null);
+  assert.deepEqual(L.sumarMes({ anio: 2026, mes: 11 }, 1), { anio: 2027, mes: 0 });
+  assert.deepEqual(L.sumarMes({ anio: 2027, mes: 0 }, -1), { anio: 2026, mes: 11 });
+  assert.deepEqual(L.sumarMes({ anio: 2026, mes: 5 }, -18), { anio: 2024, mes: 11 });
+});
+
+test('agruparPorFecha junta las aplicaciones de un mismo día', () => {
+  const grupos = L.agruparPorFecha([
+    { fechaAplicacion: '2027-09-27T00:00:00', insumo: 'Mezcla' },
+    { fechaAplicacion: '2027-09-27', insumo: 'Óxido de magnesio' },
+    { fechaAplicacion: '2027-05-30', insumo: 'Urea' },
+    { insumo: 'sin fecha' }
+  ]);
+  assert.deepEqual(Object.keys(grupos).sort(), ['2027-05-30', '2027-09-27']);
+  assert.equal(grupos['2027-09-27'].length, 2);
+  assert.deepEqual(L.agruparPorFecha(null), {});
+});
+
+test('construirMes: semana desde el lunes, días del mes y marcas de hoy y de aplicaciones', () => {
+  // Diciembre de 2026 empieza en martes y tiene 31 días.
+  const grupos = L.agruparPorFecha([{ fechaAplicacion: '2026-12-17' }, { fechaAplicacion: '2026-12-17' }]);
+  const mes = L.construirMes(2026, 11, grupos, '2026-12-10');
+  assert.equal(mes.titulo, 'diciembre 2026');
+  assert.equal(mes.semanas.length, 5);
+  assert.ok(mes.semanas.every((s) => s.length === 7));
+  assert.equal(mes.semanas[0][0], null);            // lunes 30 de noviembre: fuera del mes
+  assert.equal(mes.semanas[0][1].fecha, '2026-12-01'); // martes
+  const celdas = mes.semanas.flat().filter(Boolean);
+  assert.equal(celdas.length, 31);
+  assert.equal(celdas.filter((c) => c.esHoy).map((c) => c.fecha).join(), '2026-12-10');
+  assert.equal(celdas.find((c) => c.fecha === '2026-12-17').aplicaciones, 2);
+  assert.equal(celdas.find((c) => c.fecha === '2026-12-18').aplicaciones, 0);
+  // Febrero de 2027 empieza en lunes y tiene 28 días: exactamente 4 semanas completas.
+  const febrero = L.construirMes(2027, 1, {}, '2026-12-10');
+  assert.equal(febrero.semanas.length, 4);
+  assert.equal(febrero.semanas[0][0].fecha, '2027-02-01');
+  assert.equal(febrero.semanas.flat().filter(Boolean).length, 28);
+  // Febrero bisiesto de 2028 tiene 29 días.
+  assert.equal(L.construirMes(2028, 1, {}, '').semanas.flat().filter(Boolean).length, 29);
+});
