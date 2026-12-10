@@ -24,7 +24,10 @@ namespace sistema_gestion_cafetera.Core.DTOs.Requests
         // Esta validación solo corre si las anteriores ya pasaron.
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
-            if (FechaSiembra.HasValue && FechaSiembra.Value.Date > DateTime.Today)
+            // El "hoy" sale del reloj inyectado (TimeProvider), no de DateTime.Today: así la regla se puede
+            // probar con una fecha fija y no depende del día en que corra la prueba.
+            var reloj = validationContext.GetService(typeof(TimeProvider)) as TimeProvider ?? TimeProvider.System;
+            if (FechaSiembra.HasValue && FechaSiembra.Value.Date > reloj.GetLocalNow().Date)
             {
                 yield return new ValidationResult(
                     "La fecha de siembra no puede ser futura.",

@@ -18,15 +18,18 @@ namespace sistema_gestion_cafetera.Controllers
         private readonly INotificacionService _notificacionService;
         private readonly IWhatsAppService _whatsAppService;
         private readonly IConfiguration _configuration;
+        private readonly TimeProvider _reloj;
 
         public WebhookEstadoController(
             INotificacionService notificacionService,
             IWhatsAppService whatsAppService,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            TimeProvider reloj)
         {
             _notificacionService = notificacionService;
             _whatsAppService = whatsAppService;
             _configuration = configuration;
+            _reloj = reloj;
         }
 
         // GET /api/v1/notificaciones/webhook-estado?hub.mode=subscribe&hub.verify_token=...&hub.challenge=...
@@ -73,7 +76,7 @@ namespace sistema_gestion_cafetera.Controllers
             if (analisis.Formato == FormatoWebhook.Invalido)
                 return BadRequest(new { mensaje = analisis.Error });
 
-            var resultado = await _notificacionService.ProcesarEstadosAsync(analisis.Estados, DateTime.Now);
+            var resultado = await _notificacionService.ProcesarEstadosAsync(analisis.Estados, _reloj.GetLocalNow().DateTime);
 
             // Formato simple = lo llama una persona/prueba: un id inexistente es un error 404.
             // Meta: siempre 200, si no reintenta el aviso indefinidamente.
