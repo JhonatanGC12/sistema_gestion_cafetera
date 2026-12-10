@@ -1,7 +1,7 @@
 @host = http://localhost:5172
 
-### NOTA: POST /api/v1/fincas todavía no existe (y la entidad Finca solo tiene IdFinca + IdUsuario).
-### Mientras tanto, crea Usuario y Finca por SQL (ver pasos en la guía) y prueba con fincaId = 1.
+### NOTA: este archivo prueba el registro de cultivos (RF-01). Antes crea un usuario y una finca
+### (POST /api/v1/usuarios y POST /api/v1/fincas); el recorrido completo está en sistema_gestion_cafetera.flujo.http.
 
 ### 1. Éxito -> 201 Created
 
