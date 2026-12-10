@@ -37,7 +37,8 @@ namespace sistema_gestion_cafetera.Tests
             DateTime fechaRecomendada,
             string telefono = "3001234567",
             string insumo = "Urea",
-            float cantidad = 2.5f)
+            float cantidad = 2.5f,
+            string unidadMedida = null)
         {
             using var db = CrearContexto();
 
@@ -51,7 +52,7 @@ namespace sistema_gestion_cafetera.Tests
                     FechaSiembra = new DateTime(2025, 11, 10),
                     EstadoSalud = "Sano"
                 },
-                Insumo = insumo == null ? null : new Insumo { NombreDescripcion = insumo },
+                Insumo = insumo == null ? null : new Insumo { NombreDescripcion = insumo, UnidadMedida = unidadMedida },
                 FechaRecomendada = fechaRecomendada,
                 CantidadAplicar = cantidad
             };
@@ -62,7 +63,72 @@ namespace sistema_gestion_cafetera.Tests
             return evento.IdEvento;
         }
 
+        /// <summary>Crea Usuario -> Finca -> Cultivo y devuelve el IdCultivo.</summary>
+        public int CrearCultivo(
+            string tipoCultivo = "Castillo",
+            int edadMeses = 12,
+            DateTime? fechaSiembra = null,
+            string estadoSalud = "Sano",
+            string telefono = "3001234567")
+        {
+            using var db = CrearContexto();
+
+            var cultivo = new CultivoLote
+            {
+                Finca = new Finca { Usuario = new Usuario { TelefonoContacto = telefono } },
+                TipoCultivo = tipoCultivo,
+                EdadCultivo = edadMeses,
+                FechaSiembra = fechaSiembra ?? new DateTime(2025, 1, 15),
+                EstadoSalud = estadoSalud
+            };
+
+            db.Cultivos.Add(cultivo);
+            db.SaveChanges();
+            return cultivo.IdCultivo;
+        }
+
+        public int CrearInsumo(string nombre, string unidadMedida = "kg")
+        {
+            using var db = CrearContexto();
+            var insumo = new Insumo { NombreDescripcion = nombre, UnidadMedida = unidadMedida };
+            db.Insumos.Add(insumo);
+            db.SaveChanges();
+            return insumo.IdInsumo;
+        }
+
+        public void AgregarRegla(
+            string tipoCultivo, int idInsumo, int diasDesdeSiembra,
+            int intervaloDias = 0, int repeticiones = 1, float cantidad = 2.5f,
+            int edadMinimaMeses = 0, int? edadMaximaMeses = null)
+        {
+            using var db = CrearContexto();
+            db.ReglasFertilizacion.Add(new ReglaFertilizacion
+            {
+                TipoCultivo = tipoCultivo,
+                IdInsumo = idInsumo,
+                DiasDesdeSiembra = diasDesdeSiembra,
+                IntervaloDias = intervaloDias,
+                Repeticiones = repeticiones,
+                CantidadAplicar = cantidad,
+                EdadMinimaMeses = edadMinimaMeses,
+                EdadMaximaMeses = edadMaximaMeses
+            });
+            db.SaveChanges();
+        }
+
         public void Dispose() => _conexion.Dispose();
+    }
+
+    /// <summary>Reloj de pruebas: "hoy" es siempre la misma fecha (así las pruebas no dependen del día en que corren).</summary>
+    public sealed class RelojFijo : TimeProvider
+    {
+        private readonly DateTimeOffset _ahora;
+
+        public RelojFijo(DateTime fecha) => _ahora = new DateTimeOffset(DateTime.SpecifyKind(fecha, DateTimeKind.Utc));
+
+        public override DateTimeOffset GetUtcNow() => _ahora;
+
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
     }
 
     public record MensajeEnviado(string Numero, string Mensaje);
@@ -75,13 +141,19 @@ namespace sistema_gestion_cafetera.Tests
         /// <summary>Si es true, simula que Meta rechaza el mensaje (el servicio real lanza excepción).</summary>
         public bool Fallar { get; set; }
 
-        public Task<bool> EnviarMensajeTextoAsync(string numeroDestino, string mensaje)
+        public async Task<bool> EnviarMensajeTextoAsync(string numeroDestino, string mensaje)
+        {
+            await EnviarMensajeTextoConIdAsync(numeroDestino, mensaje);
+            return true;
+        }
+
+        public Task<string> EnviarMensajeTextoConIdAsync(string numeroDestino, string mensaje)
         {
             if (Fallar)
                 throw new Exception("Meta no disponible (simulado)");
 
             Enviados.Add(new MensajeEnviado(numeroDestino, mensaje));
-            return Task.FromResult(true);
+            return Task.FromResult($"wamid.FALSO{Enviados.Count}");
         }
 
         public Task<bool> EnviarPlantillaAsync(string numeroDestino, string nombrePlantilla, string idioma = "es")

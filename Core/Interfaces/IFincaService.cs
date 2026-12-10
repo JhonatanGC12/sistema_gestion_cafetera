@@ -6,8 +6,8 @@ namespace sistema_gestion_cafetera.Core.Interfaces
 {
     public interface IFincaService
     {
-        // GET /api/v1/fincas?idUsuario=
-        Task<IEnumerable<FincaResponse>> ListarPorUsuarioAsync(int idUsuario);
+        // GET /api/v1/fincas[?idUsuario=]  (sin idUsuario: todas las fincas; sin autenticación no hay "usuario actual")
+        Task<IEnumerable<FincaResponse>> ListarAsync(int? idUsuario);
 
         // GET /api/v1/fincas/{id}
         Task<Resultado<FincaResponse>> ObtenerAsync(int idFinca);

@@ -212,7 +212,7 @@ namespace sistema_gestion_cafetera.Tests
             using var db = _bd.CrearContexto();
             var servicio = new NotificacionService(
                 new NotificacionRepository(db), new WhatsAppFalso(), NullLogger<NotificacionService>.Instance);
-            var controller = new NotificacionesController(servicio);
+            var controller = new NotificacionesController(servicio, TimeProvider.System);
 
             var resultado = await controller.Despachar();
 

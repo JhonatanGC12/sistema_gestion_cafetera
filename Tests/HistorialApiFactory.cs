@@ -41,7 +41,7 @@ namespace sistema_gestion_cafetera.Tests
         }
 
         /// <summary>Sube desde bin/Debug/net10.0 hasta la carpeta que contiene el .csproj.</summary>
-        private static string BuscarRaizDelProyecto()
+        internal static string BuscarRaizDelProyecto()
         {
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             while (dir != null && !File.Exists(Path.Combine(dir.FullName, "sistema_gestion_cafetera.csproj")))
@@ -87,6 +87,77 @@ namespace sistema_gestion_cafetera.Tests
             db.SaveChanges();
 
             return cultivo.IdCultivo;
+        }
+
+        /// <summary>
+        /// Crea Usuario -> Finca -> Cultivo -> Evento -> Notificacion en la BD de pruebas y devuelve el IdNotificacion.
+        /// </summary>
+        public int CrearNotificacion(string estado = "Enviado", string idMensajeProveedor = null)
+        {
+            using var scope = Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            var notificacion = new Notificacion
+            {
+                Evento = new EventoCalendario
+                {
+                    Cultivo = new CultivoLote
+                    {
+                        Finca = new Finca { Usuario = new Usuario { TelefonoContacto = "3001234567" } },
+                        TipoCultivo = "Castillo",
+                        EdadCultivo = 12,
+                        FechaSiembra = new DateTime(2025, 11, 10),
+                        EstadoSalud = "Sano"
+                    },
+                    FechaRecomendada = new DateTime(2026, 11, 15),
+                    CantidadAplicar = 2.5f
+                },
+                FechaProgramada = new DateTime(2026, 11, 8),
+                EstadoEnvio = estado,
+                IdMensajeProveedor = idMensajeProveedor
+            };
+
+            db.Notificaciones.Add(notificacion);
+            db.SaveChanges();
+
+            return notificacion.IdNotificacion;
+        }
+
+        /// <summary>Inserta un insumo y una regla de fertilización directamente en la BD de pruebas.</summary>
+        public void CrearRegla(
+            string tipoCultivo, string nombreInsumo, string unidadMedida, int diasDesdeSiembra,
+            int intervaloDias = 0, int repeticiones = 1, float cantidad = 2.5f)
+        {
+            using var scope = Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            db.ReglasFertilizacion.Add(new ReglaFertilizacion
+            {
+                TipoCultivo = tipoCultivo,
+                Insumo = new Insumo { NombreDescripcion = nombreInsumo, UnidadMedida = unidadMedida },
+                DiasDesdeSiembra = diasDesdeSiembra,
+                IntervaloDias = intervaloDias,
+                Repeticiones = repeticiones,
+                CantidadAplicar = cantidad
+            });
+            db.SaveChanges();
+        }
+
+        public List<Notificacion> LeerNotificacionesDelCultivo(int idCultivo)
+        {
+            using var scope = Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            return db.Notificaciones.AsNoTracking()
+                .Where(n => n.Evento.IdCultivo == idCultivo)
+                .OrderBy(n => n.FechaProgramada)
+                .ToList();
+        }
+
+        public Notificacion LeerNotificacion(int idNotificacion)
+        {
+            using var scope = Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            return db.Notificaciones.AsNoTracking().First(n => n.IdNotificacion == idNotificacion);
         }
 
         protected override void Dispose(bool disposing)

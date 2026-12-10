@@ -81,6 +81,12 @@ namespace sistema_gestion_cafetera.Infrastructure.Migrations
                     b.Property<int>("IdUsuario")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Nombre")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Ubicacion")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("IdFinca");
 
                     b.HasIndex("IdUsuario");
@@ -97,6 +103,9 @@ namespace sistema_gestion_cafetera.Infrastructure.Migrations
                     b.Property<string>("NombreDescripcion")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("UnidadMedida")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("IdInsumo");
 
                     b.ToTable("Insumos");
@@ -108,7 +117,13 @@ namespace sistema_gestion_cafetera.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("DetalleError")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("EstadoEnvio")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("FechaEstado")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("FechaProgramada")
@@ -117,9 +132,14 @@ namespace sistema_gestion_cafetera.Infrastructure.Migrations
                     b.Property<int>("IdEvento")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("IdMensajeProveedor")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("IdNotificacion");
 
                     b.HasIndex("IdEvento");
+
+                    b.HasIndex("IdMensajeProveedor");
 
                     b.ToTable("Notificaciones");
                 });
@@ -141,6 +161,45 @@ namespace sistema_gestion_cafetera.Infrastructure.Migrations
                     b.HasIndex("IdCultivo");
 
                     b.ToTable("RegistrosHistorial");
+                });
+
+            modelBuilder.Entity("sistema_gestion_cafetera.Core.Entities.ReglaFertilizacion", b =>
+                {
+                    b.Property<int>("IdRegla")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<float>("CantidadAplicar")
+                        .HasColumnType("REAL");
+
+                    b.Property<int>("DiasDesdeSiembra")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("EdadMaximaMeses")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("EdadMinimaMeses")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("IdInsumo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("IntervaloDias")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Repeticiones")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TipoCultivo")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("IdRegla");
+
+                    b.HasIndex("IdInsumo");
+
+                    b.HasIndex("TipoCultivo");
+
+                    b.ToTable("ReglasFertilizacion");
                 });
 
             modelBuilder.Entity("sistema_gestion_cafetera.Core.Entities.Usuario", b =>
@@ -216,6 +275,17 @@ namespace sistema_gestion_cafetera.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Cultivo");
+                });
+
+            modelBuilder.Entity("sistema_gestion_cafetera.Core.Entities.ReglaFertilizacion", b =>
+                {
+                    b.HasOne("sistema_gestion_cafetera.Core.Entities.Insumo", "Insumo")
+                        .WithMany()
+                        .HasForeignKey("IdInsumo")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Insumo");
                 });
 
             modelBuilder.Entity("sistema_gestion_cafetera.Core.Entities.CultivoLote", b =>

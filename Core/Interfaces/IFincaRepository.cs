@@ -4,7 +4,10 @@ namespace sistema_gestion_cafetera.Core.Interfaces
 {
     public interface IFincaRepository
     {
-        // Para GET /api/v1/fincas
+        // Para GET /api/v1/fincas (todas las fincas)
+        Task<IEnumerable<Finca>> GetAllAsync();
+
+        // Para GET /api/v1/fincas?idUsuario=
         Task<IEnumerable<Finca>> GetAllByUsuarioAsync(int idUsuario);
 
         // Para GET /api/v1/fincas/{id}

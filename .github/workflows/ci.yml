@@ -1,0 +1,61 @@
+# SDGCC-65 · Integración continua: en cada push y cada Pull Request restaura, compila y corre TODAS las pruebas.
+# Si algo falla, el PR no se puede fusionar (la protección de ramas exige el check "Compilar y probar", SDGCC-66).
+name: CI
+
+on:
+  push:
+    branches: [ develop, main ]
+  pull_request:
+    branches: [ develop, main ]
+
+# Un push nuevo cancela la corrida anterior de la misma rama (ahorra minutos).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Compilar y probar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      # La versión del SDK sale de global.json (SDGCC-63): CI usa exactamente la misma que el equipo.
+      - name: Instalar .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # Hay un .csproj y un .slnx en la raíz: se indica el proyecto para evitar el error MSB1011.
+      - name: Restaurar paquetes
+        run: dotnet restore sistema_gestion_cafetera.csproj
+
+      - name: Compilar
+        run: dotnet build sistema_gestion_cafetera.csproj --no-restore --configuration Debug
+
+      # SDGCC-68 · Falla si alguien cambió una entidad/AppDbContext y olvidó crear la migración
+      # (el esquema que probamos en CI no sería el que se despliega). Usa dotnet-ef del manifiesto (dotnet-tools.json).
+      - name: Restaurar herramientas (dotnet-ef)
+        run: dotnet tool restore
+
+      - name: Verificar que no haya migraciones pendientes
+        run: dotnet ef migrations has-pending-model-changes --project sistema_gestion_cafetera.csproj --no-build
+
+      - name: Ejecutar pruebas
+        run: >
+          dotnet test sistema_gestion_cafetera.csproj
+          --no-build --configuration Debug
+          --logger "trx;LogFileName=resultados.trx"
+          --results-directory ./resultados-pruebas
+
+      # Aunque las pruebas fallen, se sube el detalle para verlo desde la pestaña Actions.
+      - name: Guardar resultados de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-pruebas
+          path: resultados-pruebas/*.trx
+          if-no-files-found: ignore
