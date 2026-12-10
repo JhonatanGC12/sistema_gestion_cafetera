@@ -63,7 +63,7 @@ namespace sistema_gestion_cafetera.Tests
         {
             var insumo = _bd.CrearInsumo("Fertilizante demo A", "kg");
             _bd.AgregarRegla("Castillo", insumo, diasDesdeSiembra: 400, cantidad: 2.5f);
-            var cultivo = _bd.CrearCultivo(fechaSiembra: new DateTime(2025, 1, 15)); // siembra + 400 = 20-feb-2026
+            var cultivo = _bd.CrearCultivo(fechaSiembra: new DateTime(2025, 1, 15)); // siembra + 400 días = 19-feb-2026
 
             var creados = await Asegurar(cultivo);
 

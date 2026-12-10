@@ -41,7 +41,7 @@ namespace sistema_gestion_cafetera.Tests
         }
 
         /// <summary>Sube desde bin/Debug/net10.0 hasta la carpeta que contiene el .csproj.</summary>
-        private static string BuscarRaizDelProyecto()
+        internal static string BuscarRaizDelProyecto()
         {
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             while (dir != null && !File.Exists(Path.Combine(dir.FullName, "sistema_gestion_cafetera.csproj")))

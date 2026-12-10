@@ -1,0 +1,18 @@
+{
+  "_aviso": "DATOS DE DEMOSTRACION. Los nombres, dias y cantidades de este archivo son PROVISIONALES (SDGCC-58): NO son una recomendacion agronomica ni provienen del stakeholder. Datos (SDGCC-56/58) debe reemplazarlos con el caso de prueba maestro (SDGCC-55) antes del piloto. Para cambiar el calendario solo se edita este archivo, no el codigo.",
+
+  "insumos": [
+    { "nombre": "Fertilizante demo A", "unidadMedida": "kg" },
+    { "nombre": "Fertilizante demo B", "unidadMedida": "kg" },
+    { "nombre": "Enmienda demo C", "unidadMedida": "kg" }
+  ],
+
+  "reglas": [
+    { "tipoCultivo": "Castillo", "insumo": "Fertilizante demo A", "diasDesdeSiembra": 60,  "intervaloDias": 180, "repeticiones": 4, "cantidadAplicar": 0.5 },
+    { "tipoCultivo": "Castillo", "insumo": "Fertilizante demo B", "diasDesdeSiembra": 120, "intervaloDias": 180, "repeticiones": 4, "cantidadAplicar": 0.25 },
+    { "tipoCultivo": "Castillo", "insumo": "Enmienda demo C",     "diasDesdeSiembra": 30,  "intervaloDias": 0,   "repeticiones": 1, "cantidadAplicar": 1 },
+
+    { "tipoCultivo": "Caturra",  "insumo": "Fertilizante demo A", "diasDesdeSiembra": 75,  "intervaloDias": 150, "repeticiones": 4, "cantidadAplicar": 0.4 },
+    { "tipoCultivo": "Caturra",  "insumo": "Fertilizante demo B", "diasDesdeSiembra": 135, "intervaloDias": 150, "repeticiones": 4, "cantidadAplicar": 0.2 }
+  ]
+}
