@@ -36,6 +36,14 @@ jobs:
       - name: Compilar
         run: dotnet build sistema_gestion_cafetera.csproj --no-restore --configuration Debug
 
+      # SDGCC-68 · Falla si alguien cambió una entidad/AppDbContext y olvidó crear la migración
+      # (el esquema que probamos en CI no sería el que se despliega). Usa dotnet-ef del manifiesto (dotnet-tools.json).
+      - name: Restaurar herramientas (dotnet-ef)
+        run: dotnet tool restore
+
+      - name: Verificar que no haya migraciones pendientes
+        run: dotnet ef migrations has-pending-model-changes --project sistema_gestion_cafetera.csproj --no-build
+
       - name: Ejecutar pruebas
         run: >
           dotnet test sistema_gestion_cafetera.csproj
