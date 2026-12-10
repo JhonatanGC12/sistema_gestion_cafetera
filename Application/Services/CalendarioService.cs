@@ -55,7 +55,8 @@ namespace sistema_gestion_cafetera.Application.Services
         {
             FechaAplicacion = evento.FechaRecomendada.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             Insumo = evento.Insumo?.NombreDescripcion ?? string.Empty,
-            Cantidad = evento.CantidadAplicar.ToString("0.##", CultureInfo.InvariantCulture)
+            // El contrato define "cantidad" como string: "2.5 kg" (o "2.5" si el insumo no tiene unidad).
+            Cantidad = UnidadesMedida.FormatearCantidad(evento.CantidadAplicar, evento.Insumo?.UnidadMedida)
         };
     }
 }
