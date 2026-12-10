@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using sistema_gestion_cafetera.Core.Common;
 using sistema_gestion_cafetera.Core.DTOs.Requests;
 using sistema_gestion_cafetera.Core.DTOs.Responses;
@@ -10,11 +11,19 @@ namespace sistema_gestion_cafetera.Application.Services
     {
         private readonly ICultivoRepository _cultivoRepository;
         private readonly IFincaRepository _fincaRepository;
+        private readonly ICalendarioGenerador _calendarioGenerador;
+        private readonly ILogger<CultivoService> _logger;
 
-        public CultivoService(ICultivoRepository cultivoRepository, IFincaRepository fincaRepository)
+        public CultivoService(
+            ICultivoRepository cultivoRepository,
+            IFincaRepository fincaRepository,
+            ICalendarioGenerador calendarioGenerador,
+            ILogger<CultivoService> logger)
         {
             _cultivoRepository = cultivoRepository;
             _fincaRepository = fincaRepository;
+            _calendarioGenerador = calendarioGenerador;
+            _logger = logger;
         }
 
         public async Task<Resultado<IEnumerable<CultivoResponse>>> ListarPorFincaAsync(int fincaId)
@@ -43,10 +52,22 @@ namespace sistema_gestion_cafetera.Application.Services
             if (cultivo == null)
                 return Resultado<CultivoResponse>.Fallo(TipoError.NoEncontrado, $"El cultivo {idCultivo} no existe.");
 
-            cultivo.TipoCultivo = request.TipoCultivo.Trim();
+            // Si cambia algo que alimenta el cálculo, el calendario guardado ya no es válido.
+            var nuevoTipo = request.TipoCultivo.Trim();
+            var cambioElCalculo =
+                !string.Equals(cultivo.TipoCultivo, nuevoTipo, StringComparison.OrdinalIgnoreCase)
+                || cultivo.EdadCultivo != request.EdadMeses.Value
+                || cultivo.FechaSiembra.Date != request.FechaSiembra.Value.Date;
+
+            cultivo.TipoCultivo = nuevoTipo;
             cultivo.EdadCultivo = request.EdadMeses.Value;
             cultivo.FechaSiembra = request.FechaSiembra.Value;
             await _cultivoRepository.UpdateAsync(cultivo);
+
+            if (cambioElCalculo)
+            {
+                await GenerarCalendarioSinFallarAsync(cultivo, regenerar: true);
+            }
 
             return Resultado<CultivoResponse>.Ok(Mapear(cultivo));
         }
@@ -79,7 +100,31 @@ namespace sistema_gestion_cafetera.Application.Services
             };
 
             var creado = await _cultivoRepository.AddAsync(nuevoCultivo);
+
+            // RF-02/RF-03: al registrar el cultivo queda calculado su calendario y programadas sus alertas.
+            // (Si no se hiciera aquí, nadie recibiría avisos hasta que alguien consulte el calendario.)
+            await GenerarCalendarioSinFallarAsync(creado, regenerar: false);
+
             return Resultado<CultivoResponse>.Ok(Mapear(creado));
+        }
+
+        /// <summary>
+        /// El cultivo YA quedó guardado; un fallo al calcular su calendario no debe hacer fallar el registro.
+        /// Se registra el error y GET /calendario lo reintenta (generación perezosa).
+        /// </summary>
+        private async Task GenerarCalendarioSinFallarAsync(CultivoLote cultivo, bool regenerar)
+        {
+            try
+            {
+                if (regenerar)
+                    await _calendarioGenerador.InvalidarAsync(cultivo.IdCultivo);
+
+                await _calendarioGenerador.AsegurarAsync(cultivo);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "No se pudo generar el calendario del cultivo {IdCultivo}.", cultivo.IdCultivo);
+            }
         }
 
         private static CultivoResponse Mapear(CultivoLote c) => new CultivoResponse

@@ -63,7 +63,72 @@ namespace sistema_gestion_cafetera.Tests
             return evento.IdEvento;
         }
 
+        /// <summary>Crea Usuario -> Finca -> Cultivo y devuelve el IdCultivo.</summary>
+        public int CrearCultivo(
+            string tipoCultivo = "Castillo",
+            int edadMeses = 12,
+            DateTime? fechaSiembra = null,
+            string estadoSalud = "Sano",
+            string telefono = "3001234567")
+        {
+            using var db = CrearContexto();
+
+            var cultivo = new CultivoLote
+            {
+                Finca = new Finca { Usuario = new Usuario { TelefonoContacto = telefono } },
+                TipoCultivo = tipoCultivo,
+                EdadCultivo = edadMeses,
+                FechaSiembra = fechaSiembra ?? new DateTime(2025, 1, 15),
+                EstadoSalud = estadoSalud
+            };
+
+            db.Cultivos.Add(cultivo);
+            db.SaveChanges();
+            return cultivo.IdCultivo;
+        }
+
+        public int CrearInsumo(string nombre, string unidadMedida = "kg")
+        {
+            using var db = CrearContexto();
+            var insumo = new Insumo { NombreDescripcion = nombre, UnidadMedida = unidadMedida };
+            db.Insumos.Add(insumo);
+            db.SaveChanges();
+            return insumo.IdInsumo;
+        }
+
+        public void AgregarRegla(
+            string tipoCultivo, int idInsumo, int diasDesdeSiembra,
+            int intervaloDias = 0, int repeticiones = 1, float cantidad = 2.5f,
+            int edadMinimaMeses = 0, int? edadMaximaMeses = null)
+        {
+            using var db = CrearContexto();
+            db.ReglasFertilizacion.Add(new ReglaFertilizacion
+            {
+                TipoCultivo = tipoCultivo,
+                IdInsumo = idInsumo,
+                DiasDesdeSiembra = diasDesdeSiembra,
+                IntervaloDias = intervaloDias,
+                Repeticiones = repeticiones,
+                CantidadAplicar = cantidad,
+                EdadMinimaMeses = edadMinimaMeses,
+                EdadMaximaMeses = edadMaximaMeses
+            });
+            db.SaveChanges();
+        }
+
         public void Dispose() => _conexion.Dispose();
+    }
+
+    /// <summary>Reloj de pruebas: "hoy" es siempre la misma fecha (así las pruebas no dependen del día en que corren).</summary>
+    public sealed class RelojFijo : TimeProvider
+    {
+        private readonly DateTimeOffset _ahora;
+
+        public RelojFijo(DateTime fecha) => _ahora = new DateTimeOffset(DateTime.SpecifyKind(fecha, DateTimeKind.Utc));
+
+        public override DateTimeOffset GetUtcNow() => _ahora;
+
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
     }
 
     public record MensajeEnviado(string Numero, string Mensaje);

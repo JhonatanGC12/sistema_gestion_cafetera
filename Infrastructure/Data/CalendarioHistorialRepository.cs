@@ -22,6 +22,25 @@ namespace sistema_gestion_cafetera.Infrastructure.Data
                 .ToListAsync();
         }
 
+        public async Task<bool> ExisteCalendarioAsync(int idCultivo)
+        {
+            return await _context.EventosCalendario.AnyAsync(e => e.IdCultivo == idCultivo);
+        }
+
+        public async Task AddEventosAsync(IEnumerable<EventoCalendario> eventos)
+        {
+            _context.EventosCalendario.AddRange(eventos);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteCalendarioByCultivoAsync(int idCultivo)
+        {
+            // Borrado directo en SQL: las Notificaciones del evento caen por la FK ON DELETE CASCADE.
+            await _context.EventosCalendario
+                .Where(e => e.IdCultivo == idCultivo)
+                .ExecuteDeleteAsync();
+        }
+
         public async Task<IEnumerable<RegistroHistorial>> GetHistorialByCultivoAsync(int idCultivo)
         {
             return await _context.RegistrosHistorial
