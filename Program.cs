@@ -29,6 +29,10 @@ builder.Services.AddScoped<ICultivoService, CultivoService>();
 
 builder.Services.AddScoped<ICalendarioService, CalendarioService>();
 
+// RF-02 + RF-03: calcula el calendario del cultivo con las reglas y programa sus notificaciones.
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<ICalendarioGenerador, CalendarioGeneradorService>();
+
 // Servicios (lógica de negocio)
 builder.Services.AddScoped<IHistorialService, HistorialService>();
 
