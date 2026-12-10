@@ -17,15 +17,16 @@ namespace sistema_gestion_cafetera.Controllers
             _fincaService = fincaService;
         }
 
-        // GET /api/v1/fincas?idUsuario=1
-        // Sin autenticación no hay "usuario actual", por eso el dueño llega por query string.
+        // GET /api/v1/fincas            -> todas las fincas (TC-FIN-001: el contrato no pide parámetros)
+        // GET /api/v1/fincas?idUsuario=1 -> solo las de ese usuario.
+        // Sin autenticación no hay "usuario actual", por eso el filtro llega por query string.
         [HttpGet]
         [ProducesResponseType(typeof(IEnumerable<FincaResponse>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> Listar(
-            [FromQuery, Range(1, int.MaxValue, ErrorMessage = "El idUsuario es obligatorio y debe ser positivo.")] int idUsuario)
+            [FromQuery, Range(1, int.MaxValue, ErrorMessage = "El idUsuario debe ser un número positivo.")] int? idUsuario)
         {
-            return Ok(await _fincaService.ListarPorUsuarioAsync(idUsuario));
+            return Ok(await _fincaService.ListarAsync(idUsuario));
         }
 
         // GET /api/v1/fincas/{id}

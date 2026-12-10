@@ -13,10 +13,18 @@ namespace sistema_gestion_cafetera.Infrastructure.Data
             _context = context;
         }
 
+        public async Task<IEnumerable<Finca>> GetAllAsync()
+        {
+            return await _context.Fincas
+                .OrderBy(f => f.IdFinca)
+                .ToListAsync();
+        }
+
         public async Task<IEnumerable<Finca>> GetAllByUsuarioAsync(int idUsuario)
         {
             return await _context.Fincas
                 .Where(f => f.IdUsuario == idUsuario)
+                .OrderBy(f => f.IdFinca)
                 .ToListAsync();
         }
 
