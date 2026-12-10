@@ -75,7 +75,7 @@ namespace sistema_gestion_cafetera.Application.Services
                 TipoCultivo = request.TipoCultivo.Trim(),
                 EdadCultivo = request.EdadMeses.Value,
                 FechaSiembra = request.FechaSiembra.Value,
-                EstadoSalud = "Sano" // MVP: solo cultivos sanos (D-02)
+                EstadoSalud = EstadosSalud.Sano // MVP: solo cultivos sanos (D-02)
             };
 
             var creado = await _cultivoRepository.AddAsync(nuevoCultivo);

@@ -15,7 +15,7 @@ namespace sistema_gestion_cafetera.Application.Services
     public class CalendarioService : ICalendarioService
     {
         // Valor que escribe CultivoService al registrar un cultivo (MVP: solo cultivos sanos, D-02).
-        public const string EstadoSano = "Sano";
+        public const string EstadoSano = EstadosSalud.Sano;
 
         private readonly ICultivoRepository _cultivoRepository;
         private readonly ICalendarioHistorialRepository _calendarioRepository;
@@ -35,7 +35,7 @@ namespace sistema_gestion_cafetera.Application.Services
             if (cultivo == null)
                 return Resultado<CalendarioResponse>.Fallo(TipoError.NoEncontrado, $"El cultivo {idCultivo} no existe.");
 
-            if (!string.Equals(cultivo.EstadoSalud, EstadoSano, StringComparison.OrdinalIgnoreCase))
+            if (!EstadosSalud.EsSano(cultivo.EstadoSalud))
                 return Resultado<CalendarioResponse>.Fallo(
                     TipoError.Validacion,
                     $"El cultivo {idCultivo} no está registrado como sano. El calendario solo aplica a cultivos sanos.");
