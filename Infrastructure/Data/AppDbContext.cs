@@ -15,6 +15,7 @@ namespace sistema_gestion_cafetera.Infrastructure.Data
         public DbSet<EventoCalendario> EventosCalendario { get; set; }
         public DbSet<Notificacion> Notificaciones { get; set; }
         public DbSet<RegistroHistorial> RegistrosHistorial { get; set; }
+        public DbSet<ReglaFertilizacion> ReglasFertilizacion { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -28,6 +29,7 @@ namespace sistema_gestion_cafetera.Infrastructure.Data
             modelBuilder.Entity<EventoCalendario>().HasKey(e => e.IdEvento);
             modelBuilder.Entity<Notificacion>().HasKey(n => n.IdNotificacion);
             modelBuilder.Entity<RegistroHistorial>().HasKey(r => r.IdHistorial);
+            modelBuilder.Entity<ReglaFertilizacion>().HasKey(r => r.IdRegla);
 
             // FK
             modelBuilder.Entity<Finca>()
@@ -58,6 +60,16 @@ namespace sistema_gestion_cafetera.Infrastructure.Data
                 .HasOne(n => n.Evento)
                 .WithMany(e => e.Notificaciones)
                 .HasForeignKey(n => n.IdEvento);
+
+            // Borrar un insumo con reglas no se permite: dejaría el calendario sin saber qué aplicar.
+            modelBuilder.Entity<ReglaFertilizacion>()
+                .HasOne(r => r.Insumo)
+                .WithMany()
+                .HasForeignKey(r => r.IdInsumo)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<ReglaFertilizacion>()
+                .HasIndex(r => r.TipoCultivo);
 
             modelBuilder.Entity<RegistroHistorial>()
                 .HasOne(r => r.Cultivo)

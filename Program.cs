@@ -18,6 +18,7 @@ builder.Services.AddScoped<IFincaRepository, FincaRepository>();
 builder.Services.AddScoped<ICultivoRepository, CultivoRepository>();
 builder.Services.AddScoped<ICalendarioHistorialRepository, CalendarioHistorialRepository>();
 builder.Services.AddScoped<INotificacionRepository, NotificacionRepository>();
+builder.Services.AddScoped<IReglaFertilizacionRepository, ReglaFertilizacionRepository>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 
 // Servicios (lógica de negocio)
