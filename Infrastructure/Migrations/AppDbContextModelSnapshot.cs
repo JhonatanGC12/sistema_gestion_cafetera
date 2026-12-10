@@ -103,6 +103,9 @@ namespace sistema_gestion_cafetera.Infrastructure.Migrations
                     b.Property<string>("NombreDescripcion")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("UnidadMedida")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("IdInsumo");
 
                     b.ToTable("Insumos");

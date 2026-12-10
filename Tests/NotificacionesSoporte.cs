@@ -37,7 +37,8 @@ namespace sistema_gestion_cafetera.Tests
             DateTime fechaRecomendada,
             string telefono = "3001234567",
             string insumo = "Urea",
-            float cantidad = 2.5f)
+            float cantidad = 2.5f,
+            string unidadMedida = null)
         {
             using var db = CrearContexto();
 
@@ -51,7 +52,7 @@ namespace sistema_gestion_cafetera.Tests
                     FechaSiembra = new DateTime(2025, 11, 10),
                     EstadoSalud = "Sano"
                 },
-                Insumo = insumo == null ? null : new Insumo { NombreDescripcion = insumo },
+                Insumo = insumo == null ? null : new Insumo { NombreDescripcion = insumo, UnidadMedida = unidadMedida },
                 FechaRecomendada = fechaRecomendada,
                 CantidadAplicar = cantidad
             };
