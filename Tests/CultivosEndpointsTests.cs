@@ -86,7 +86,7 @@ namespace sistema_gestion_cafetera.Tests
         public async Task Post_FechaDeSiembraFutura_400()
         {
             var finca = await NuevaFinca();
-            var futura = DateTime.Today.AddYears(1).ToString("yyyy-MM-dd");
+            const string futura = "2099-01-01"; // fecha fija: no depende del día en que corra la prueba
 
             var respuesta = await _client.PostAsJsonAsync(UrlCultivos(finca.IdFinca),
                 new { tipoCultivo = "Castillo", edadMeses = 0, fechaSiembra = futura });

@@ -9,10 +9,12 @@ namespace sistema_gestion_cafetera.Controllers
     public class NotificacionesController : ControllerBase
     {
         private readonly INotificacionService _notificacionService;
+        private readonly TimeProvider _reloj;
 
-        public NotificacionesController(INotificacionService notificacionService)
+        public NotificacionesController(INotificacionService notificacionService, TimeProvider reloj)
         {
             _notificacionService = notificacionService;
+            _reloj = reloj;
         }
 
         // POST /api/v1/notificaciones/despachar
@@ -22,12 +24,10 @@ namespace sistema_gestion_cafetera.Controllers
         [ProducesResponseType(typeof(DespachoNotificacionesResponse), StatusCodes.Status202Accepted)]
         public async Task<IActionResult> Despachar()
         {
-            var resultado = await _notificacionService.DespacharAsync(DateTime.Now);
+            var resultado = await _notificacionService.DespacharAsync(_reloj.GetLocalNow().DateTime);
             return Accepted(resultado);
         }
 
-        // POST /api/v1/notificaciones/webhook-estado  ->  NO implementado a propósito.
-        // El contrato dice "Request Body: N/A" y no hay dónde guardar el id del mensaje
-        // de Meta para saber qué notificación actualizar. Ver la guía (pendiente de decisión).
+        // POST /api/v1/notificaciones/webhook-estado -> ver WebhookEstadoController.
     }
 }
