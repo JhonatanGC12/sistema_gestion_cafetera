@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.Logging;
 using sistema_gestion_cafetera.Core.Common;
+using sistema_gestion_cafetera.Core.DTOs.Requests;
 using sistema_gestion_cafetera.Core.DTOs.Responses;
 using sistema_gestion_cafetera.Core.Entities;
 using sistema_gestion_cafetera.Core.Interfaces;
@@ -83,11 +84,11 @@ namespace sistema_gestion_cafetera.Application.Services
                     continue;
                 }
 
-                var enviado = false;
+                string idMensaje = null;
                 try
                 {
                     var mensaje = ConstruirMensaje(notificacion.Evento, fechaActual);
-                    enviado = await _whatsAppService.EnviarMensajeTextoAsync(telefono, mensaje);
+                    idMensaje = await _whatsAppService.EnviarMensajeTextoConIdAsync(telefono, mensaje);
                 }
                 catch (Exception ex)
                 {
@@ -97,14 +98,15 @@ namespace sistema_gestion_cafetera.Application.Services
                         notificacion.IdNotificacion);
                 }
 
-                if (!enviado)
+                if (idMensaje == null)
                 {
                     // Se queda "Pendiente": el siguiente despacho la reintenta.
                     noEnviadas++;
                     continue;
                 }
 
-                await _notificacionRepository.UpdateEstadoAsync(notificacion.IdNotificacion, EstadosNotificacion.Enviado);
+                // Se guarda el id que asignó Meta: el webhook-estado lo usa para ubicar la notificación.
+                await _notificacionRepository.MarcarEnviadaAsync(notificacion.IdNotificacion, idMensaje, fechaActual);
                 enviadas++;
             }
 
@@ -118,6 +120,46 @@ namespace sistema_gestion_cafetera.Application.Services
                 Encoladas = pendientes.Count,
                 Enviadas = enviadas,
                 Pendientes = noEnviadas
+            };
+        }
+
+        public async Task<WebhookEstadoResponse> ProcesarEstadosAsync(
+            IEnumerable<EstadoMensajeProveedor> estados, DateTime ahora)
+        {
+            var actualizadas = 0;
+            var noEncontradas = 0;
+
+            foreach (var aviso in estados ?? Enumerable.Empty<EstadoMensajeProveedor>())
+            {
+                var notificacion = aviso.IdNotificacion.HasValue
+                    ? await _notificacionRepository.GetByIdAsync(aviso.IdNotificacion.Value)
+                    : await _notificacionRepository.GetByIdMensajeProveedorAsync(aviso.IdMensajeProveedor);
+
+                if (notificacion == null)
+                {
+                    _logger.LogWarning(
+                        "Webhook de estado: no hay notificacion para el aviso (id notificacion {IdNotificacion}, id mensaje {IdMensaje}).",
+                        aviso.IdNotificacion, aviso.IdMensajeProveedor);
+                    noEncontradas++;
+                    continue;
+                }
+
+                if (!EstadosNotificacion.PuedeCambiar(notificacion.EstadoEnvio, aviso.Estado))
+                    continue; // aviso repetido o atrasado: no retrocede el estado
+
+                notificacion.EstadoEnvio = aviso.Estado;
+                notificacion.FechaEstado = aviso.Fecha ?? ahora;
+                notificacion.DetalleError = aviso.Estado == EstadosNotificacion.Fallido ? aviso.DetalleError : null;
+
+                await _notificacionRepository.UpdateAsync(notificacion);
+                actualizadas++;
+            }
+
+            return new WebhookEstadoResponse
+            {
+                Mensaje = "Estado de notificación actualizado",
+                Actualizadas = actualizadas,
+                NoEncontradas = noEncontradas
             };
         }
 

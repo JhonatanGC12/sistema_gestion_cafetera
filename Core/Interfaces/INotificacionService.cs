@@ -1,3 +1,4 @@
+using sistema_gestion_cafetera.Core.DTOs.Requests;
 using sistema_gestion_cafetera.Core.DTOs.Responses;
 using sistema_gestion_cafetera.Core.Entities;
 
@@ -17,5 +18,12 @@ namespace sistema_gestion_cafetera.Core.Interfaces
         /// pendientes cuya fecha programada ya llegó (o ya pasó) y las marca como "Enviado".
         /// </summary>
         Task<DespachoNotificacionesResponse> DespacharAsync(DateTime fechaActual);
+
+        /// <summary>
+        /// POST /api/v1/notificaciones/webhook-estado: aplica los avisos de estado del proveedor
+        /// (Enviado, Entregado, Leido, Fallido). Un estado solo se aplica si avanza
+        /// (ver EstadosNotificacion.PuedeCambiar); los avisos desconocidos solo se cuentan.
+        /// </summary>
+        Task<WebhookEstadoResponse> ProcesarEstadosAsync(IEnumerable<EstadoMensajeProveedor> estados, DateTime ahora);
     }
 }

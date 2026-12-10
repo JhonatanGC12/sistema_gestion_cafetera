@@ -35,6 +35,12 @@ namespace sistema_gestion_cafetera.Infrastructure.External
 
         public async Task<bool> EnviarMensajeTextoAsync(string numeroDestino, string mensaje)
         {
+            await EnviarMensajeTextoConIdAsync(numeroDestino, mensaje);
+            return true;
+        }
+
+        public async Task<string> EnviarMensajeTextoConIdAsync(string numeroDestino, string mensaje)
+        {
             var phoneNumberId = _configuration["WhatsApp:PhoneNumberId"];
             var url = $"{phoneNumberId}/messages";
 
@@ -48,15 +54,39 @@ namespace sistema_gestion_cafetera.Infrastructure.External
 
             var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
             var response = await _httpClient.PostAsync(url, content);
+            var cuerpo = await response.Content.ReadAsStringAsync();
 
-            // Si la petición a Meta falla, leemos el JSON del error y lo lanzamos
+            // Si la petición a Meta falla, lanzamos el JSON del error
             if (!response.IsSuccessStatusCode)
-            {
-                var errorDeMeta = await response.Content.ReadAsStringAsync();
-                throw new Exception(errorDeMeta);
-            }
+                throw new Exception(cuerpo);
 
-            return true;
+            return ExtraerIdMensaje(cuerpo) ?? string.Empty;
+        }
+
+        /// <summary>
+        /// Respuesta de Meta: {"messaging_product":"whatsapp","contacts":[...],"messages":[{"id":"wamid.XXX"}]}
+        /// </summary>
+        public static string ExtraerIdMensaje(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json)) return null;
+            try
+            {
+                using var doc = JsonDocument.Parse(json);
+                if (doc.RootElement.ValueKind == JsonValueKind.Object
+                    && doc.RootElement.TryGetProperty("messages", out var mensajes)
+                    && mensajes.ValueKind == JsonValueKind.Array
+                    && mensajes.GetArrayLength() > 0
+                    && mensajes[0].TryGetProperty("id", out var id)
+                    && id.ValueKind == JsonValueKind.String)
+                {
+                    return id.GetString();
+                }
+            }
+            catch (JsonException)
+            {
+                // Respuesta que no es JSON: no hay id que extraer.
+            }
+            return null;
         }
 
         public async Task<bool> EnviarPlantillaAsync(string numeroDestino, string nombrePlantilla, string idioma = "es")
@@ -85,6 +115,11 @@ namespace sistema_gestion_cafetera.Infrastructure.External
         public bool VerificarTokenWebhook(string mode, string token)
         {
             var verifyToken = _configuration["WhatsApp:WebhookVerifyToken"];
+
+            // Sin token configurado NADIE puede verificar (antes null == null dejaba pasar a cualquiera).
+            if (string.IsNullOrWhiteSpace(verifyToken) || string.IsNullOrEmpty(token))
+                return false;
+
             return mode == "subscribe" && token == verifyToken;
         }
     }
