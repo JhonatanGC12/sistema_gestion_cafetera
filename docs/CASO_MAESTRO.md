@@ -4,7 +4,7 @@ El caso maestro comprueba que el calendario que calcula el sistema coincide **fi
 
 ## De dónde salen los datos
 
-Por indicación de la docente, el equipo puede tomar datos públicos de internet como si fueran los del stakeholder. Se usó el plan de fertilización para la etapa de levante del café de Cenicafé:
+El stakeholder del proyecto entregó los datos del caso desde Cenicafé, el centro de investigación de la Federación Nacional de Cafeteros de Colombia, a través de su publicación técnica sobre el plan de fertilización para la etapa de levante del café:
 
 > Sadeghian, S. y González, H. (2012). *Alternativas generales de fertilización para cafetales en la etapa de levante*. Avance Técnico No. 423, Cenicafé, Federación Nacional de Cafeteros de Colombia. [Documento](https://publicaciones.cenicafe.org/index.php/avances_tecnicos/article/download/494/548/508)
 

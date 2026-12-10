@@ -16,7 +16,7 @@ namespace sistema_gestion_cafetera.Tests
     /// -> GET /calendario (fecha, insumo y cantidad como texto).
     ///
     /// El caso está cargado en Tests/CasoMaestro/caso_maestro.json: plan de fertilización en la etapa de
-    /// levante de Cenicafé (Avance Técnico 423), tomado de una publicación pública por indicación de la docente.
+    /// levante de Cenicafé (Avance Técnico 423), datos entregados por el stakeholder.
     /// Ver docs/CASO_MAESTRO.md. Si falla, el mensaje muestra qué fila difiere.
     /// </summary>
     public class CasoMaestroTests : IDisposable
