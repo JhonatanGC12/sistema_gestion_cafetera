@@ -12,6 +12,7 @@ Sistema de Gestión de Cultivos Cafeteros (Aplicativo Medido Guía Cafetera)
 | [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) | Diagramas C4 (niveles 1 y 2), capas, modelo de datos y flujos |
 | [`docs/adr/`](docs/adr/README.md) | Decisiones de arquitectura (ADR) |
 | [`docs/BACKLOG_PENDIENTE.md`](docs/BACKLOG_PENDIENTE.md) | Lo que falta, priorizado |
+| [`docs/CASO_MAESTRO.md`](docs/CASO_MAESTRO.md) | Caso de prueba maestro: fuente, supuestos y límites |
 | [`docs/RELEASE_NOTES_v1.0.0.md`](docs/RELEASE_NOTES_v1.0.0.md) | Notas de la versión 1.0.0 |
 
 ## Arranque rápido

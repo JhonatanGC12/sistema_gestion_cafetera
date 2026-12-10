@@ -15,10 +15,9 @@ namespace sistema_gestion_cafetera.Tests
     /// Recorre toda la tubería real: catálogo (reglas) -> cultivo -> generación -> calendario guardado
     /// -> GET /calendario (fecha, insumo y cantidad como texto).
     ///
-    /// CÓMO ACTIVARLA cuando llegue el caso maestro:
-    ///   1) Llenar Tests/CasoMaestro/caso_maestro.json (ver sus instrucciones).
-    ///   2) Quitar el argumento Skip del atributo [Fact] de abajo.
-    ///   3) Correr dotnet test. Si falla, el mensaje muestra qué fila difiere.
+    /// El caso está cargado en Tests/CasoMaestro/caso_maestro.json: plan de fertilización en la etapa de
+    /// levante de Cenicafé (Avance Técnico 423), tomado de una publicación pública por indicación de la docente.
+    /// Ver docs/CASO_MAESTRO.md. Si falla, el mensaje muestra qué fila difiere.
     /// </summary>
     public class CasoMaestroTests : IDisposable
     {
@@ -47,7 +46,7 @@ namespace sistema_gestion_cafetera.Tests
             public string Cantidad { get; set; }
         }
 
-        [Fact(Skip = "Pendiente SDGCC-55: quitar Skip cuando caso_maestro.json tenga el caso real del stakeholder.")]
+        [Fact]
         public async Task ElCalendarioCoincideConElCasoMaestro()
         {
             var ruta = Path.Combine(HistorialApiFactory.BuscarRaizDelProyecto(), "Tests", "CasoMaestro", "caso_maestro.json");

@@ -13,14 +13,15 @@
 - **RF-04 · Historial de aplicaciones** en texto plano («Día X: Se aplicó Y»).
 - **Interfaz web** servida por la API en `/`: lista de fincas con editar y borrar, cultivos de cada finca, calendario e historial; bloquea las escrituras sin conexión (RNF-02).
 - Documentación interactiva de la API (`/docs`, solo en Development), errores con formato uniforme y CORS configurable.
-- 278 pruebas automatizadas de .NET (277 correctas y 1 omitida a propósito) y 7 pruebas de Node para la lógica de la interfaz, con integración continua en GitHub Actions.
+- 278 pruebas automatizadas de .NET, incluido el caso maestro y 7 pruebas de Node para la lógica de la interfaz, con integración continua en GitHub Actions.
 
 ## Fuera de esta versión
 Autenticación de usuarios, despliegue en un servidor, plantillas de WhatsApp aprobadas, estructura del historial por insumo o fecha, precios, PDF y gráficas. El detalle y la prioridad están en [`BACKLOG_PENDIENTE.md`](BACKLOG_PENDIENTE.md).
 
 ## Problemas conocidos
-- El catálogo de fertilización es **de demostración**: los datos no son recomendación agronómica hasta recibir el caso maestro del stakeholder (SDGCC-55).
-- `CasoMaestroTests` está omitida a propósito hasta tener ese caso.
+- El catálogo de fertilización es **de demostración**: los datos no son recomendación agronómica.
+- El caso de prueba maestro se basa en una publicación pública de Cenicafé (plan de levante, Avance Técnico 423), por indicación de la docente, y cubre solo los primeros 18 meses del cultivo. No hay validación de un agrónomo del proyecto (ver `docs/CASO_MAESTRO.md`).
+- Para cultivos en producción, el calendario cuenta las fechas desde la siembra y no desde la última aplicación real.
 - Los avisos se envían como **texto libre**: Meta solo lo entrega dentro de las 24 horas posteriores a que el usuario escribió al número; en producción exige plantillas aprobadas.
 - El envío a un celular real con caficultores no está verificado (SDGCC-83).
 - No hay inicio de sesión: la interfaz usa el primer usuario registrado.
