@@ -3,6 +3,7 @@ using sistema_gestion_cafetera.Application.Services;
 using sistema_gestion_cafetera.Core.Interfaces;
 using sistema_gestion_cafetera.Infrastructure.Data;
 using sistema_gestion_cafetera.Infrastructure.External;
+using sistema_gestion_cafetera.Infrastructure.Seed;
 using DotNetEnv;
 
 Env.Load();
@@ -46,6 +47,29 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// SDGCC-58/80: carga opcional del catálogo de insumos y reglas (datos de demostración o del piloto).
+// Se activa con Seed:CargarCatalogo=true (variable de entorno Seed__CargarCatalogo=true).
+if (app.Configuration.GetValue<bool>("Seed:CargarCatalogo"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate(); // crea/actualiza el esquema si hace falta (idempotente)
+
+    var ruta = Path.Combine(
+        app.Environment.ContentRootPath,
+        app.Configuration["Seed:RutaCatalogo"] ?? "Infrastructure/Seed/CatalogoFertilizacion.json");
+
+    var registro = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Seed");
+    var carga = await CatalogoSeeder.CargarAsync(db, await File.ReadAllTextAsync(ruta));
+
+    if (carga.Exito)
+        registro.LogInformation(
+            "Catalogo cargado: {InsumosCreados} insumo(s) nuevo(s), {InsumosActualizados} actualizado(s), {ReglasCreadas} regla(s) nueva(s), {ReglasOmitidas} ya existian.",
+            carga.InsumosCreados, carga.InsumosActualizados, carga.ReglasCreadas, carga.ReglasOmitidas);
+    else
+        registro.LogError("Catalogo NO cargado: {Errores}", string.Join(" | ", carga.Errores));
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
