@@ -4,6 +4,9 @@ using sistema_gestion_cafetera.Core.Interfaces;
 using sistema_gestion_cafetera.Infrastructure.Data;
 using sistema_gestion_cafetera.Infrastructure.External;
 using sistema_gestion_cafetera.Infrastructure.Seed;
+using sistema_gestion_cafetera.Core.Common;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
 using DotNetEnv;
 
 Env.Load();
@@ -52,7 +55,18 @@ builder.Services.AddCors(opciones =>
             politica.WithOrigins(origenesPermitidos).AllowAnyHeader().AllowAnyMethod();
     }));
 
-builder.Services.AddControllers();
+// SDGCC-72 · Los 400 de validación (DataAnnotations o JSON roto) salen con { mensaje, errores } y no con
+// el ProblemDetails por defecto de ASP.NET, para que la interfaz maneje UN solo formato de error.
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(opciones =>
+    {
+        opciones.InvalidModelStateResponseFactory = contexto =>
+            new BadRequestObjectResult(new
+            {
+                mensaje = RespuestasDeError.MensajeValidacion,
+                errores = RespuestasDeError.ErroresPorCampo(contexto.ModelState)
+            });
+    });
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -91,6 +105,18 @@ if (app.Environment.IsDevelopment())
     app.MapGet("/docs", () => Results.Content(PaginaDeDocumentacion.Html, "text/html; charset=utf-8"))
        .ExcludeFromDescription();
 }
+
+// SDGCC-72 · Cualquier excepción no controlada sale como 500 { mensaje } (sin detalles internos);
+// el detalle completo queda solo en el log del servidor.
+app.UseExceptionHandler(rama => rama.Run(async contexto =>
+{
+    var error = contexto.Features.Get<IExceptionHandlerFeature>()?.Error;
+    if (error != null)
+        app.Logger.LogError(error, "Error no controlado en {Metodo} {Ruta}", contexto.Request.Method, contexto.Request.Path);
+
+    contexto.Response.StatusCode = StatusCodes.Status500InternalServerError;
+    await contexto.Response.WriteAsJsonAsync(new { mensaje = RespuestasDeError.MensajeErrorInterno });
+}));
 
 app.UseHttpsRedirection();
 
