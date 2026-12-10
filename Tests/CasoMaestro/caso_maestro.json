@@ -1,16 +1,128 @@
 {
-  "_estado": "PENDIENTE: lo entrega el stakeholder (SDGCC-55). Mientras no este lleno, CasoMaestroTests permanece con Skip.",
-  "_como_llenarlo": "Copiar aqui el ejemplo que da el stakeholder: los datos del cultivo en 'entrada', las reglas en 'insumos' y 'reglas' (mismo formato que Infrastructure/Seed/CatalogoFertilizacion.json) y el calendario que ELLOS esperan en 'esperado'. 'hoy' es la fecha desde la que se calcula.",
-
+  "_estado": "CARGADO (SDGCC-55). Caso maestro basado en una publicacion publica de Cenicafe, por indicacion de la docente (los datos se pueden tomar de internet). Ver docs/CASO_MAESTRO.md.",
+  "_fuente": "Sadeghian, S. y Gonzalez, H. (2012). Alternativas generales de fertilizacion para cafetales en la etapa de levante. Avance Tecnico No. 423, Cenicafe (Federacion Nacional de Cafeteros). Plan de 5 aplicaciones a los 2, 6, 10, 14 y 18 meses despues de la siembra, en g/planta.",
+  "_supuestos": "1 mes = 30 dias (el sistema cuenta en dias). Las fechas de siembra y 'hoy' son del ejemplo. La cantidad es por planta: el sistema no multiplica por el numero de plantas. El 'esperado' se calculo a mano (siembra + dias), sin usar el algoritmo del sistema.",
   "entrada": {
-    "tipoCultivo": "",
+    "tipoCultivo": "Castillo",
     "edadMeses": 0,
-    "fechaSiembra": "2025-01-15",
-    "hoy": "2025-01-15"
+    "fechaSiembra": "2026-12-01",
+    "hoy": "2026-12-10"
   },
-
-  "insumos": [],
-  "reglas": [],
-
-  "esperado": []
+  "insumos": [
+    {
+      "nombre": "Mezcla urea:DAP (3:2)",
+      "unidadMedida": "g"
+    },
+    {
+      "nombre": "Urea",
+      "unidadMedida": "g"
+    },
+    {
+      "nombre": "Mezcla urea:DAP:KCl (3:1,5:1)",
+      "unidadMedida": "g"
+    },
+    {
+      "nombre": "Mezcla urea:DAP:KCl (3:1:1,5)",
+      "unidadMedida": "g"
+    },
+    {
+      "nombre": "Óxido de magnesio",
+      "unidadMedida": "g"
+    }
+  ],
+  "reglas": [
+    {
+      "tipoCultivo": "Castillo",
+      "insumo": "Mezcla urea:DAP (3:2)",
+      "diasDesdeSiembra": 60,
+      "intervaloDias": 0,
+      "repeticiones": 1,
+      "cantidadAplicar": 20
+    },
+    {
+      "tipoCultivo": "Castillo",
+      "insumo": "Urea",
+      "diasDesdeSiembra": 180,
+      "intervaloDias": 0,
+      "repeticiones": 1,
+      "cantidadAplicar": 20
+    },
+    {
+      "tipoCultivo": "Castillo",
+      "insumo": "Mezcla urea:DAP:KCl (3:1,5:1)",
+      "diasDesdeSiembra": 300,
+      "intervaloDias": 0,
+      "repeticiones": 1,
+      "cantidadAplicar": 40
+    },
+    {
+      "tipoCultivo": "Castillo",
+      "insumo": "Óxido de magnesio",
+      "diasDesdeSiembra": 300,
+      "intervaloDias": 0,
+      "repeticiones": 1,
+      "cantidadAplicar": 2
+    },
+    {
+      "tipoCultivo": "Castillo",
+      "insumo": "Urea",
+      "diasDesdeSiembra": 420,
+      "intervaloDias": 0,
+      "repeticiones": 1,
+      "cantidadAplicar": 30
+    },
+    {
+      "tipoCultivo": "Castillo",
+      "insumo": "Mezcla urea:DAP:KCl (3:1:1,5)",
+      "diasDesdeSiembra": 540,
+      "intervaloDias": 0,
+      "repeticiones": 1,
+      "cantidadAplicar": 60
+    },
+    {
+      "tipoCultivo": "Castillo",
+      "insumo": "Óxido de magnesio",
+      "diasDesdeSiembra": 540,
+      "intervaloDias": 0,
+      "repeticiones": 1,
+      "cantidadAplicar": 3
+    }
+  ],
+  "esperado": [
+    {
+      "fechaAplicacion": "2027-01-30",
+      "insumo": "Mezcla urea:DAP (3:2)",
+      "cantidad": "20 g"
+    },
+    {
+      "fechaAplicacion": "2027-05-30",
+      "insumo": "Urea",
+      "cantidad": "20 g"
+    },
+    {
+      "fechaAplicacion": "2027-09-27",
+      "insumo": "Mezcla urea:DAP:KCl (3:1,5:1)",
+      "cantidad": "40 g"
+    },
+    {
+      "fechaAplicacion": "2027-09-27",
+      "insumo": "Óxido de magnesio",
+      "cantidad": "2 g"
+    },
+    {
+      "fechaAplicacion": "2028-01-25",
+      "insumo": "Urea",
+      "cantidad": "30 g"
+    },
+    {
+      "fechaAplicacion": "2028-05-24",
+      "insumo": "Mezcla urea:DAP:KCl (3:1:1,5)",
+      "cantidad": "60 g"
+    },
+    {
+      "fechaAplicacion": "2028-05-24",
+      "insumo": "Óxido de magnesio",
+      "cantidad": "3 g"
+    }
+  ]
 }

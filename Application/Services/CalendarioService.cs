@@ -56,6 +56,7 @@ namespace sistema_gestion_cafetera.Application.Services
             {
                 Calendario = eventos
                     .OrderBy(e => e.FechaRecomendada)
+                    .ThenBy(e => e.IdEvento) // misma fecha: orden estable (RNF-03)
                     .Select(Mapear)
                     .ToList()
             });
