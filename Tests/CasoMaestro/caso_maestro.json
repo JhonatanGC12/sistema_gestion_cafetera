@@ -1,0 +1,16 @@
+{
+  "_estado": "PENDIENTE: lo entrega el stakeholder (SDGCC-55). Mientras no este lleno, CasoMaestroTests permanece con Skip.",
+  "_como_llenarlo": "Copiar aqui el ejemplo que da el stakeholder: los datos del cultivo en 'entrada', las reglas en 'insumos' y 'reglas' (mismo formato que Infrastructure/Seed/CatalogoFertilizacion.json) y el calendario que ELLOS esperan en 'esperado'. 'hoy' es la fecha desde la que se calcula.",
+
+  "entrada": {
+    "tipoCultivo": "",
+    "edadMeses": 0,
+    "fechaSiembra": "2025-01-15",
+    "hoy": "2025-01-15"
+  },
+
+  "insumos": [],
+  "reglas": [],
+
+  "esperado": []
+}
