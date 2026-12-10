@@ -17,6 +17,50 @@ namespace sistema_gestion_cafetera.Application.Services
             _fincaRepository = fincaRepository;
         }
 
+        public async Task<Resultado<IEnumerable<CultivoResponse>>> ListarPorFincaAsync(int fincaId)
+        {
+            // Condición del contrato: "La finca debe existir".
+            if (await _fincaRepository.GetByIdAsync(fincaId) == null)
+                return Resultado<IEnumerable<CultivoResponse>>.Fallo(TipoError.NoEncontrado, $"La finca {fincaId} no existe.");
+
+            var cultivos = await _cultivoRepository.GetAllByFincaAsync(fincaId);
+            return Resultado<IEnumerable<CultivoResponse>>.Ok(
+                cultivos.OrderBy(c => c.IdCultivo).Select(Mapear).ToList());
+        }
+
+        public async Task<Resultado<CultivoResponse>> ObtenerAsync(int idCultivo)
+        {
+            var cultivo = await _cultivoRepository.GetByIdAsync(idCultivo);
+            if (cultivo == null)
+                return Resultado<CultivoResponse>.Fallo(TipoError.NoEncontrado, $"El cultivo {idCultivo} no existe.");
+
+            return Resultado<CultivoResponse>.Ok(Mapear(cultivo));
+        }
+
+        public async Task<Resultado<CultivoResponse>> ActualizarAsync(int idCultivo, RegistrarCultivoRequest request)
+        {
+            var cultivo = await _cultivoRepository.GetByIdAsync(idCultivo);
+            if (cultivo == null)
+                return Resultado<CultivoResponse>.Fallo(TipoError.NoEncontrado, $"El cultivo {idCultivo} no existe.");
+
+            cultivo.TipoCultivo = request.TipoCultivo.Trim();
+            cultivo.EdadCultivo = request.EdadMeses.Value;
+            cultivo.FechaSiembra = request.FechaSiembra.Value;
+            await _cultivoRepository.UpdateAsync(cultivo);
+
+            return Resultado<CultivoResponse>.Ok(Mapear(cultivo));
+        }
+
+        public async Task<Resultado> EliminarAsync(int idCultivo)
+        {
+            if (await _cultivoRepository.GetByIdAsync(idCultivo) == null)
+                return Resultado.Fallo(TipoError.NoEncontrado, $"El cultivo {idCultivo} no existe.");
+
+            // La FK es ON DELETE CASCADE: también se borran sus eventos de calendario, notificaciones e historial.
+            await _cultivoRepository.DeleteAsync(idCultivo);
+            return Resultado.Ok();
+        }
+
         public async Task<Resultado<CultivoResponse>> RegistrarAsync(int fincaId, RegistrarCultivoRequest request)
         {
             // FK Cultivos.IdFinca -> Fincas.IdFinca: la finca debe existir.
