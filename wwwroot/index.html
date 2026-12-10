@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía Cafetera</title>
+  <meta name="description" content="Calendario de fertilización y avisos para caficultores">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="#/">Guía Cafetera</a>
+    <span class="barra-nota">Calendario de fertilización</span>
+  </header>
+
+  <div id="aviso-red" class="aviso-red" role="alert" hidden>
+    No hay conexión a internet. Puedes consultar lo que ya cargó, pero no registrar ni cambiar datos hasta que vuelva la red.
+  </div>
+
+  <main id="app" class="contenido" aria-live="polite">
+    <noscript>Esta página necesita JavaScript para funcionar.</noscript>
+  </main>
+
+  <div id="mensajes" class="mensajes" role="status" aria-live="polite"></div>
+
+  <script src="logica.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

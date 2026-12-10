@@ -20,3 +20,9 @@ dotnet test sistema_gestion_cafetera.csproj
 
 Documentación interactiva en `http://localhost:5172/docs` (solo Development).
 
+## Interfaz web
+
+La API sirve una interfaz sencilla en la raíz: abre `http://localhost:5172/` con la API en marcha. Está hecha con HTML, CSS y JavaScript sin dependencias (carpeta `wwwroot/`), así que no requiere instalar nada más. Permite guardar el teléfono de contacto, registrar, editar y borrar fincas y cultivos, ver el calendario de fertilización y anotar el historial de aplicaciones. Sin conexión a internet solo permite consultar (RNF-02).
+
+La lógica pura de la interfaz (`wwwroot/logica.js`) tiene pruebas con Node: `node --test Tests/Interfaz/logica.test.mjs`. Las pruebas de .NET comprueban que `wwwroot` se sirve y que la API no se ve afectada.
+
