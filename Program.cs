@@ -33,6 +33,9 @@ builder.Services.AddScoped<IHistorialService, HistorialService>();
 
 builder.Services.AddHttpClient<IWhatsAppService, WhatsAppService>();
 
+// RF-03: sin este registro POST /api/v1/notificaciones/despachar falla al resolver el controller (500).
+builder.Services.AddScoped<INotificacionService, NotificacionService>();
+
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
