@@ -89,6 +89,47 @@ namespace sistema_gestion_cafetera.Tests
             return cultivo.IdCultivo;
         }
 
+        /// <summary>
+        /// Crea Usuario -> Finca -> Cultivo -> Evento -> Notificacion en la BD de pruebas y devuelve el IdNotificacion.
+        /// </summary>
+        public int CrearNotificacion(string estado = "Enviado", string idMensajeProveedor = null)
+        {
+            using var scope = Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            var notificacion = new Notificacion
+            {
+                Evento = new EventoCalendario
+                {
+                    Cultivo = new CultivoLote
+                    {
+                        Finca = new Finca { Usuario = new Usuario { TelefonoContacto = "3001234567" } },
+                        TipoCultivo = "Castillo",
+                        EdadCultivo = 12,
+                        FechaSiembra = new DateTime(2025, 11, 10),
+                        EstadoSalud = "Sano"
+                    },
+                    FechaRecomendada = new DateTime(2026, 11, 15),
+                    CantidadAplicar = 2.5f
+                },
+                FechaProgramada = new DateTime(2026, 11, 8),
+                EstadoEnvio = estado,
+                IdMensajeProveedor = idMensajeProveedor
+            };
+
+            db.Notificaciones.Add(notificacion);
+            db.SaveChanges();
+
+            return notificacion.IdNotificacion;
+        }
+
+        public Notificacion LeerNotificacion(int idNotificacion)
+        {
+            using var scope = Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            return db.Notificaciones.AsNoTracking().First(n => n.IdNotificacion == idNotificacion);
+        }
+
         protected override void Dispose(bool disposing)
         {
             base.Dispose(disposing);

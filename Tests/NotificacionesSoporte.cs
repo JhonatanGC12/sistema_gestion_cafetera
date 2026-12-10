@@ -75,13 +75,19 @@ namespace sistema_gestion_cafetera.Tests
         /// <summary>Si es true, simula que Meta rechaza el mensaje (el servicio real lanza excepción).</summary>
         public bool Fallar { get; set; }
 
-        public Task<bool> EnviarMensajeTextoAsync(string numeroDestino, string mensaje)
+        public async Task<bool> EnviarMensajeTextoAsync(string numeroDestino, string mensaje)
+        {
+            await EnviarMensajeTextoConIdAsync(numeroDestino, mensaje);
+            return true;
+        }
+
+        public Task<string> EnviarMensajeTextoConIdAsync(string numeroDestino, string mensaje)
         {
             if (Fallar)
                 throw new Exception("Meta no disponible (simulado)");
 
             Enviados.Add(new MensajeEnviado(numeroDestino, mensaje));
-            return Task.FromResult(true);
+            return Task.FromResult($"wamid.FALSO{Enviados.Count}");
         }
 
         public Task<bool> EnviarPlantillaAsync(string numeroDestino, string nombrePlantilla, string idioma = "es")
