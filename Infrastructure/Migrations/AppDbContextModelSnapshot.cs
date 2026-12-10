@@ -81,6 +81,12 @@ namespace sistema_gestion_cafetera.Infrastructure.Migrations
                     b.Property<int>("IdUsuario")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Nombre")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Ubicacion")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("IdFinca");
 
                     b.HasIndex("IdUsuario");
