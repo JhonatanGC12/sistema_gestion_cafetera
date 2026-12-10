@@ -20,7 +20,7 @@ Autenticación de usuarios, despliegue en un servidor, plantillas de WhatsApp ap
 
 ## Problemas conocidos
 - El catálogo de fertilización es **de demostración**: los datos no son recomendación agronómica.
-- El caso de prueba maestro se basa en una publicación pública de Cenicafé (plan de levante, Avance Técnico 423), por indicación de la docente, y cubre solo los primeros 18 meses del cultivo. No hay validación de un agrónomo del proyecto (ver `docs/CASO_MAESTRO.md`).
+- El caso de prueba maestro usa los datos que entregó el stakeholder desde Cenicafé (plan de levante, Avance Técnico 423) y cubre solo los primeros 18 meses del cultivo. No hay validación de un agrónomo del proyecto (ver `docs/CASO_MAESTRO.md`).
 - Para cultivos en producción, el calendario cuenta las fechas desde la siembra y no desde la última aplicación real.
 - Los avisos se envían como **texto libre**: Meta solo lo entrega dentro de las 24 horas posteriores a que el usuario escribió al número; en producción exige plantillas aprobadas.
 - El envío a un celular real con caficultores no está verificado (SDGCC-83).

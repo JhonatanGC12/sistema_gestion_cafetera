@@ -6,7 +6,7 @@ Lo que **no** está hecho o no está comprobado, en el orden en que conviene ata
 
 | # | Pendiente | Por qué importa | Jira |
 |---|---|---|---|
-| 1 | **Validar con un agrónomo o stakeholder real** el caso maestro, hoy basado en el plan de levante de Cenicafé (ver [`CASO_MAESTRO.md`](CASO_MAESTRO.md)), y ampliarlo al cultivo en producción | La publicación solo cubre los primeros 18 meses; para cafetales en producción las épocas dependen de las lluvias y del análisis de suelo (RNF-03) | SDGCC-55, 60 |
+| 1 | **Validar con un agrónomo** el caso maestro, hoy basado en el plan de levante de Cenicafé (ver [`CASO_MAESTRO.md`](CASO_MAESTRO.md)), y ampliarlo al cultivo en producción | La publicación solo cubre los primeros 18 meses; para cafetales en producción las épocas dependen de las lluvias y del análisis de suelo (RNF-03) | SDGCC-55, 60 |
 | 2 | Reemplazar el **catálogo de demostración** (`Infrastructure/Seed/CatalogoFertilizacion.json`) por reglas reales | Los valores actuales no son recomendación agronómica. Con un cultivo de varios años el catálogo de demostración produce un calendario vacío | SDGCC-55, 58 |
 | 3 | Pasar de texto libre a **plantillas de WhatsApp aprobadas por Meta** y completar `EnviarPlantillaAsync` con parámetros | Meta solo entrega texto libre dentro de las 24 horas posteriores a que el usuario escribió; los avisos que inicia el sistema exigen plantilla | SDGCC-84 |
 | 4 | **Prueba real con 2 o 3 caficultores** y registro de resultados | El envío a un celular real y la comprensión del calendario no están verificados (RF-03, RNF-01) | SDGCC-83 |

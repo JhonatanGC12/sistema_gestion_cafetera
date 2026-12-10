@@ -1,5 +1,5 @@
 {
-  "_estado": "CARGADO (SDGCC-55). Caso maestro basado en una publicacion publica de Cenicafe, por indicacion de la docente (los datos se pueden tomar de internet). Ver docs/CASO_MAESTRO.md.",
+  "_estado": "CARGADO (SDGCC-55). Caso maestro con los datos que entrego el stakeholder desde Cenicafe. Ver docs/CASO_MAESTRO.md.",
   "_fuente": "Sadeghian, S. y Gonzalez, H. (2012). Alternativas generales de fertilizacion para cafetales en la etapa de levante. Avance Tecnico No. 423, Cenicafe (Federacion Nacional de Cafeteros). Plan de 5 aplicaciones a los 2, 6, 10, 14 y 18 meses despues de la siembra, en g/planta.",
   "_supuestos": "1 mes = 30 dias (el sistema cuenta en dias). Las fechas de siembra y 'hoy' son del ejemplo. La cantidad es por planta: el sistema no multiplica por el numero de plantas. El 'esperado' se calculo a mano (siembra + dias), sin usar el algoritmo del sistema.",
   "entrada": {
