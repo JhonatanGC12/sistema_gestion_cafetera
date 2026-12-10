@@ -42,6 +42,16 @@ builder.Services.AddHttpClient<IWhatsAppService, WhatsAppService>();
 // RF-03: sin este registro POST /api/v1/notificaciones/despachar falla al resolver el controller (500).
 builder.Services.AddScoped<INotificacionService, NotificacionService>();
 
+// SDGCC-71 · CORS: la interfaz web (otro origen, p. ej. http://localhost:5173) solo puede llamar a la API
+// si su origen está en Cors:Origenes (appsettings.json o variable Cors__Origenes__0=...).
+var origenesPermitidos = builder.Configuration.GetSection("Cors:Origenes").Get<string[]>() ?? Array.Empty<string>();
+builder.Services.AddCors(opciones =>
+    opciones.AddPolicy("Interfaz", politica =>
+    {
+        if (origenesPermitidos.Length > 0)
+            politica.WithOrigins(origenesPermitidos).AllowAnyHeader().AllowAnyMethod();
+    }));
+
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -75,9 +85,16 @@ if (app.Configuration.GetValue<bool>("Seed:CargarCatalogo"))
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    // SDGCC-71 · Documentación interactiva (Swagger UI) en http://localhost:5172/docs
+    // Lee la especificación que genera la propia API en /openapi/v1.json. Solo en Development.
+    app.MapGet("/docs", () => Results.Content(PaginaDeDocumentacion.Html, "text/html; charset=utf-8"))
+       .ExcludeFromDescription();
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("Interfaz");
 
 app.UseAuthorization();
 
@@ -87,3 +104,26 @@ app.Run();
 
 // Necesario para que el proyecto de pruebas pueda usar WebApplicationFactory<Program>.
 public partial class Program { }
+
+/// <summary>Página HTML mínima que carga Swagger UI desde un CDN y apunta a /openapi/v1.json.</summary>
+internal static class PaginaDeDocumentacion
+{
+    public const string Html = """
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="utf-8" />
+          <title>API Guía Cafetera - Documentación</title>
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui.css" />
+        </head>
+        <body>
+          <div id="swagger-ui"></div>
+          <script src="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
+          <script>
+            window.ui = SwaggerUIBundle({ url: '/openapi/v1.json', dom_id: '#swagger-ui', deepLinking: true });
+          </script>
+        </body>
+        </html>
+        """;
+}
