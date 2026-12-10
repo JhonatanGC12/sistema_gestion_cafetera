@@ -9,6 +9,10 @@ Sistema de Gestión de Cultivos Cafeteros (Aplicativo Medido Guía Cafetera)
 | [`docs/GUIA_CONSUMO_API.md`](docs/GUIA_CONSUMO_API.md) | Contrato práctico de la API para construir la interfaz |
 | [`docs/PROTECCION_DE_RAMAS.md`](docs/PROTECCION_DE_RAMAS.md) | Protección de `develop`/`main`, plantilla de PR, enlace Jira–GitHub |
 | [`docs/PUERTA_DE_CALIDAD.md`](docs/PUERTA_DE_CALIDAD.md) | Cómo comprobar que CI bloquea PR con pruebas rotas |
+| [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) | Diagramas C4 (niveles 1 y 2), capas, modelo de datos y flujos |
+| [`docs/adr/`](docs/adr/README.md) | Decisiones de arquitectura (ADR) |
+| [`docs/BACKLOG_PENDIENTE.md`](docs/BACKLOG_PENDIENTE.md) | Lo que falta, priorizado |
+| [`docs/RELEASE_NOTES_v1.0.0.md`](docs/RELEASE_NOTES_v1.0.0.md) | Notas de la versión 1.0.0 |
 
 ## Arranque rápido
 
